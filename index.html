@@ -1,996 +1,988 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador Rápido de Pareceres - Fechamento de OS</title>
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons via CDN para ícones limpos e modernos -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Century Gothic"', 'CenturyGothic', 'AppleGothic', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            orange: '#F47920',
-                            orangeHover: '#d96512',
-                            orangeLight: '#FFF3EB',
-                            slateBg: '#E2E8F0',
-                            slateBorder: '#cbd5e1',
-                        }
-                    },
-                    borderRadius: {
-                        'card': '16px',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Ajustes finos para garantir Century Gothic e barras de rolagem discretas */
-        body {
-            font-family: 'Century Gothic', CenturyGothic, AppleGothic, system-ui, -apple-system, sans-serif;
-            background-color: #E2E8F0;
-            color: #1e293b;
-        }
-        .card-container {
-            background-color: #FFFFFF;
-            border-radius: 16px;
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
-        }
-        /* Animação suave de entrada para toasts e itens */
-        @keyframes fadeInScale {
-            from { opacity: 0; transform: scale(0.97); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        .animate-fade-in {
-            animation: fadeInScale 0.2s ease-out forwards;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador Rápido de Pareceres - Fechamento de OS</title>
+  <style>
+    :root {
+      --bg-page: #cbd5e1;
+      --bg-card: #E2E8F0;
+      --bg-white: #ffffff;
+      --accent: #F47920;
+      --accent-hover: #d96512;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border-color: #94a3b8;
+      --success: #16a34a;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Century Gothic", CenturyGothic, AppleGothic, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 20px 16px 40px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Cabeçalho e Seletor de Módulos */
+    header {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      border-left: 6px solid var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .header-title p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .module-tabs {
+      display: flex;
+      gap: 8px;
+      background: #cbd5e1;
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(244, 121, 32, 0.35);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* Grids e Botões */
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--bg-white);
+      border: 2px solid transparent;
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Agentes com botão remover */
+    .agent-chip {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-white);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.15s ease;
+    }
+
+    .agent-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .agent-chip button.select-agent {
+      background: none;
+      border: none;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .agent-chip button.del-agent {
+      background: rgba(0, 0, 0, 0.08);
+      border: none;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .agent-chip button.del-agent:hover {
+      background: rgba(220, 38, 38, 0.85);
+      color: #fff;
+    }
+
+    /* Formulários */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-white);
+      font-size: 0.9rem;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--bg-white);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-color);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-secondary.active-toggle {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+
+    /* Resultado */
+    .preview-box {
+      width: 100%;
+      min-height: 150px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid var(--accent);
+      background: var(--bg-white);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      resize: vertical;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .tools-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-copy {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(244, 121, 32, 0.3);
+      transition: all 0.2s;
+    }
+
+    .btn-copy.copied {
+      background: var(--success);
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3);
+    }
+
+    /* Histórico */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: var(--bg-white);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-left: 4px solid var(--border-color);
+    }
+
+    .history-item span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Sub-painel de parâmetros dinâmicos TSEE */
+    .dynamic-params {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1.5px dashed var(--accent);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .dynamic-params-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .search-box {
+      margin-bottom: 12px;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#F47920] selection:text-white">
-
-    <!-- Cabeçalho Superior -->
-    <header class="bg-white border-b border-[#cbd5e1] sticky top-0 z-30 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-[12px] bg-[#F47920] flex items-center justify-center text-white shadow-sm">
-                    <i data-lucide="clipboard-check" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight leading-tight">
-                        Fechamento Rápido de OS
-                    </h1>
-                    <p class="text-xs text-slate-500">Gerador padronizado de pareceres técnicos de campo</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button onclick="openTemplateModal()" class="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-[#cbd5e1] rounded-[12px] transition-colors cursor-pointer">
-                    <i data-lucide="sliders" class="w-4 h-4 text-[#F47920]"></i>
-                    <span>Gerenciar Modelos</span>
-                </button>
-                <button onclick="resetForm()" title="Resetar para o padrão inicial" class="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#cbd5e1] rounded-[12px] transition-colors cursor-pointer">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4 text-slate-500"></i>
-                    <span>Limpar / Resetar</span>
-                </button>
-            </div>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-title">
+        <h1>Gerador Rápido de Pareceres</h1>
+        <p>Padronização de fechamento de Ordens de Serviço • Manutenção de Cadastro</p>
+      </div>
+      <div class="module-tabs">
+        <button class="tab-btn active" id="tab-campo" onclick="switchModule('campo')">Fiscalização em Campo</button>
+        <button class="tab-btn" id="tab-tsee" onclick="switchModule('tsee')">Tarifa Social (Análises 734)</button>
+      </div>
     </header>
 
-    <!-- Conteúdo Principal -->
-    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-grow">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- ================= MÓDULO 1: CAMPO ================= -->
+    <div id="module-campo">
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="card-title">1. Tipo de Parecer em Campo</div>
+        <div class="pill-grid" id="campo-scenarios"></div>
+      </div>
 
-            <!-- COLUNA ESQUERDA: Controles de Seleção Rápida (7 colunas no desktop) -->
-            <div class="lg:col-span-7 space-y-5">
+      <div class="card" style="margin-bottom: 18px;" id="campo-class-card">
+        <div class="card-title">2. Classificação Confirmada do Imóvel</div>
+        <div class="pill-grid" id="campo-classes"></div>
+      </div>
 
-                <!-- 1. Cenário / Tipo de Parecer -->
-                <section class="card-container p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-[#FFF3EB] text-[#F47920] inline-flex items-center justify-center text-xs font-bold">1</span>
-                            Cenário / Motivo da Visita
-                        </label>
-                        <button onclick="openTemplateModal()" class="text-xs font-semibold text-[#F47920] hover:underline flex items-center gap-1 cursor-pointer">
-                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Novo / Editar
-                        </button>
-                    </div>
-                    <div id="scenario-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <!-- Renderizado via JS -->
-                    </div>
-                </section>
+      <div class="card">
+        <div class="card-title">3. Agente de Campo e Matrícula</div>
+        <div class="pill-grid" id="agent-list"></div>
 
-                <!-- 2. Classe do Imóvel -->
-                <section id="class-section" class="card-container p-5 transition-opacity duration-200">
-                    <div class="flex items-center justify-between mb-3">
-                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-[#FFF3EB] text-[#F47920] inline-flex items-center justify-center text-xs font-bold">2</span>
-                            Classe do Imóvel Confirmada
-                        </label>
-                        <span id="class-hint" class="text-[11px] text-slate-400">Clique para selecionar</span>
-                    </div>
-                    <div id="class-buttons" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
-                        <!-- Renderizado via JS -->
-                    </div>
-                </section>
-
-                <!-- 3. Dados do Agente de Campo -->
-                <section class="card-container p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-[#FFF3EB] text-[#F47920] inline-flex items-center justify-center text-xs font-bold">3</span>
-                            Identificação do Agente de Campo
-                        </label>
-                        <span class="text-[11px] text-slate-400">Salvo automaticamente</span>
-                    </div>
-
-                    <!-- Atalhos Rápidos de Agentes -->
-                    <div class="mb-3.5">
-                        <p class="text-xs text-slate-500 mb-2">Agentes frequentes (clique para preencher):</p>
-                        <div id="agent-chips" class="flex flex-wrap gap-2">
-                            <!-- Renderizado via JS -->
-                        </div>
-                    </div>
-
-                    <!-- Inputs de Nome e Matrícula + Botão Salvar -->
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                        <div class="sm:col-span-6">
-                            <label for="agent-name" class="block text-xs font-semibold text-slate-700 mb-1">Nome do Agente</label>
-                            <div class="relative">
-                                <input type="text" id="agent-name" placeholder="Ex: Caio Cesar"
-                                    class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-[#cbd5e1] rounded-[12px] focus:outline-none focus:bg-white focus:border-[#F47920] focus:ring-2 focus:ring-[#F47920]/20 transition-all">
-                            </div>
-                        </div>
-                        <div class="sm:col-span-3">
-                            <label for="agent-id" class="block text-xs font-semibold text-slate-700 mb-1">Matrícula</label>
-                            <input type="text" id="agent-id" placeholder="Ex: 20981"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-[#cbd5e1] rounded-[12px] focus:outline-none focus:bg-white focus:border-[#F47920] focus:ring-2 focus:ring-[#F47920]/20 transition-all">
-                        </div>
-                        <div class="sm:col-span-3">
-                            <button onclick="saveCurrentAgent()" type="button"
-                                class="w-full py-2.5 px-3 text-xs font-bold text-[#F47920] bg-[#FFF3EB] hover:bg-[#F47920] hover:text-white border border-[#F47920]/40 rounded-[12px] transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i data-lucide="user-plus" class="w-4 h-4"></i>
-                                <span>Salvar Agente</span>
-                            </button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 4. Complementos e Opções Extras -->
-                <section class="card-container p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                            <span class="w-5 h-5 rounded-full bg-[#FFF3EB] text-[#F47920] inline-flex items-center justify-center text-xs font-bold">4</span>
-                            Complementos Opcionais
-                        </label>
-                    </div>
-
-                    <div class="space-y-3.5">
-                        <div>
-                            <label for="extra-obs" class="block text-xs font-semibold text-slate-700 mb-1">
-                                Observação Extra / Detalhe Técnico <span class="text-slate-400 font-normal">(opcional — só aparece se preenchido)</span>
-                            </label>
-                            <input type="text" id="extra-obs" placeholder="Ex: Medidor nº 849201 verificado e lacrado, sem irregularidades"
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-[#cbd5e1] rounded-[12px] focus:outline-none focus:bg-white focus:border-[#F47920] focus:ring-2 focus:ring-[#F47920]/20 transition-all">
-                        </div>
-
-                        <div class="pt-1 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
-                            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none py-1">
-                                <input type="checkbox" id="include-datetime" class="sr-only peer">
-                                <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-[#F47920]"></div>
-                                <span class="text-xs sm:text-sm font-medium text-slate-700">Incluir Data e Hora atual no parecer</span>
-                            </label>
-                            <span id="datetime-preview-badge" class="text-xs text-slate-400 hidden"></span>
-                        </div>
-                    </div>
-                </section>
-
-            </div>
-
-            <!-- COLUNA DIREITA: Pré-visualização em Tempo Real, Ação Principal e Histórico (5 colunas no desktop) -->
-            <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
-
-                <!-- Card de Resultado Final -->
-                <section class="card-container p-5 sm:p-6 border-2 border-[#F47920]/40 relative overflow-hidden">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#F47920] animate-pulse"></span>
-                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800">Parecer Gerado</h2>
-                        </div>
-
-                        <!-- Toggle Caixa Alta / Normal -->
-                        <div class="inline-flex rounded-[10px] bg-slate-100 p-1 border border-[#cbd5e1]">
-                            <button type="button" id="btn-case-normal" onclick="setUppercase(false)"
-                                class="px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer bg-white text-[#F47920] shadow-sm">
-                                Normal
-                            </button>
-                            <button type="button" id="btn-case-upper" onclick="setUppercase(true)"
-                                class="px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer text-slate-600 hover:text-slate-900">
-                                CAIXA ALTA
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Caixa de Texto Final -->
-                    <div class="relative">
-                        <textarea id="final-output" rows="6" readonly
-                            class="w-full p-4 text-base leading-relaxed text-slate-800 bg-slate-50 border border-[#cbd5e1] rounded-[14px] focus:outline-none focus:border-[#F47920] resize-none font-medium"></textarea>
-                        <div class="flex justify-between items-center mt-1.5 px-1 text-[11px] text-slate-400">
-                            <span>Pronto para colar no sistema</span>
-                            <span id="char-count">0 caracteres</span>
-                        </div>
-                    </div>
-
-                    <!-- Botão Principal de Cópia -->
-                    <div class="mt-4">
-                        <button id="copy-btn" onclick="copyParecer()" type="button"
-                            class="w-full py-4 px-6 bg-[#F47920] hover:bg-[#d96512] active:scale-[0.99] text-white font-bold text-base sm:text-lg rounded-[14px] shadow-md shadow-[#F47920]/25 transition-all flex items-center justify-center gap-2.5 cursor-pointer">
-                            <i data-lucide="copy" id="copy-icon" class="w-5 h-5"></i>
-                            <span id="copy-btn-text">Copiar Parecer</span>
-                        </button>
-                    </div>
-                </section>
-
-                <!-- Histórico Recente da Sessão -->
-                <section class="card-container p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                            <i data-lucide="history" class="w-4 h-4 text-[#F47920]"></i>
-                            Últimos Pareceres Copiados (Sessão)
-                        </h3>
-                        <button onclick="clearHistory()" id="clear-history-btn" class="text-[11px] text-slate-400 hover:text-red-500 hidden cursor-pointer">
-                            Limpar
-                        </button>
-                    </div>
-
-                    <div id="history-list" class="space-y-2.5">
-                        <div class="text-center py-6 px-3 bg-slate-50 rounded-[12px] border border-dashed border-[#cbd5e1]">
-                            <p class="text-xs text-slate-400">Nenhum parecer copiado ainda nesta sessão.</p>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Clique em "Copiar Parecer" para registrar aqui.</p>
-                        </div>
-                    </div>
-                </section>
-
-            </div>
+        <div class="form-row" style="align-items: end; margin-top: 16px;">
+          <div class="form-group">
+            <label for="agent-name">Nome do Agente</label>
+            <input type="text" id="agent-name" placeholder="Ex: Caio Cesar" oninput="updateAgentFromInputs()" />
+          </div>
+          <div class="form-group">
+            <label for="agent-id">Matrícula</label>
+            <input type="text" id="agent-id" placeholder="Ex: 20981" oninput="updateAgentFromInputs()" />
+          </div>
+          <div class="form-group" style="flex: 0 0 auto;">
+            <button type="button" class="btn-primary" onclick="saveNewAgent()">+ Salvar na Lista</button>
+          </div>
         </div>
-    </main>
-
-    <!-- Rodapé Discreto -->
-    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 text-center sm:flex sm:items-center sm:justify-between text-xs text-slate-500">
-        <p>Ferramenta de produtividade operacional para encerramento de Ordens de Serviço.</p>
-        <p class="mt-1 sm:mt-0">Atalho rápido: <kbd class="px-1.5 py-0.5 bg-white border border-[#cbd5e1] rounded text-[11px] font-semibold">Ctrl + Enter</kbd> para copiar</p>
-    </footer>
-
-    <!-- Modal de Gerenciamento de Modelos / Cenários -->
-    <div id="template-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-[16px] border border-[#cbd5e1] shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col animate-fade-in">
-            <div class="px-6 py-4 border-b border-[#cbd5e1] flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="file-text" class="w-5 h-5 text-[#F47920]"></i>
-                    <h3 class="text-base font-bold text-slate-800">Gerenciar Modelos de Parecer</h3>
-                </div>
-                <button onclick="closeTemplateModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="p-6 overflow-y-auto space-y-5 flex-grow">
-                <!-- Formulário para Adicionar/Editar Modelo -->
-                <div class="bg-slate-50 p-4 rounded-[14px] border border-[#cbd5e1] space-y-3">
-                    <h4 id="modal-form-title" class="text-xs font-bold uppercase tracking-wider text-[#F47920]">Adicionar Novo Modelo</h4>
-                    <input type="hidden" id="edit-template-id">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nome do Botão / Cenário</label>
-                        <input type="text" id="template-title-input" placeholder="Ex: Troca de Medidor Realizada"
-                            class="w-full px-3 py-2 text-sm bg-white border border-[#cbd5e1] rounded-[10px] focus:outline-none focus:border-[#F47920]">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Texto Base do Parecer</label>
-                        <textarea id="template-body-input" rows="3" placeholder="Ex: Em visita realizada em campo, foi efetuada a substituição do medidor no imóvel {classe}. Visita realizada pelo agente {agente}, matrícula {matricula}."
-                            class="w-full px-3 py-2 text-sm bg-white border border-[#cbd5e1] rounded-[10px] focus:outline-none focus:border-[#F47920]"></textarea>
-                        <div class="flex flex-wrap gap-1.5 mt-1.5">
-                            <span class="text-[11px] text-slate-500">Variáveis automáticas (clique para inserir):</span>
-                            <button type="button" onclick="insertTag('{classe}')" class="px-2 py-0.5 text-[11px] font-semibold bg-white border border-[#cbd5e1] rounded hover:border-[#F47920] text-slate-700 cursor-pointer">{classe}</button>
-                            <button type="button" onclick="insertTag('{agente}')" class="px-2 py-0.5 text-[11px] font-semibold bg-white border border-[#cbd5e1] rounded hover:border-[#F47920] text-slate-700 cursor-pointer">{agente}</button>
-                            <button type="button" onclick="insertTag('{matricula}')" class="px-2 py-0.5 text-[11px] font-semibold bg-white border border-[#cbd5e1] rounded hover:border-[#F47920] text-slate-700 cursor-pointer">{matricula}</button>
-                        </div>
-                    </div>
-                    <div class="flex justify-end gap-2 pt-1">
-                        <button type="button" id="cancel-edit-btn" onclick="resetModalForm()" class="hidden px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-[10px] cursor-pointer">
-                            Cancelar Edição
-                        </button>
-                        <button type="button" onclick="saveTemplate()" class="px-4 py-2 text-xs font-bold text-white bg-[#F47920] hover:bg-[#d96512] rounded-[10px] shadow-xs cursor-pointer">
-                            Salvar Modelo
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Lista de Modelos Existentes -->
-                <div>
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Modelos Cadastrados</h4>
-                    <div id="modal-templates-list" class="space-y-2">
-                        <!-- Renderizado via JS -->
-                    </div>
-                </div>
-            </div>
-
-            <div class="px-6 py-3.5 bg-slate-50 border-t border-[#cbd5e1] rounded-b-[16px] flex justify-between items-center">
-                <button type="button" onclick="restoreDefaultTemplates()" class="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer">
-                    Restaurar modelos originais
-                </button>
-                <button type="button" onclick="closeTemplateModal()" class="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-[#cbd5e1] hover:bg-slate-100 rounded-[10px] cursor-pointer">
-                    Concluir
-                </button>
-            </div>
-        </div>
+      </div>
     </div>
 
-    <!-- Toast de Feedback Flutuante -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-[14px] shadow-xl border border-slate-700 animate-fade-in">
-        <span class="w-6 h-6 rounded-full bg-[#F47920] flex items-center justify-center text-white">
-            <i data-lucide="check" class="w-4 h-4"></i>
-        </span>
-        <span id="toast-message" class="text-sm font-medium">Ação realizada!</span>
+    <!-- ================= MÓDULO 2: TARIFA SOCIAL (734) ================= -->
+    <div id="module-tsee" class="hidden">
+      <div class="card">
+        <div class="card-title">1. Motivo / Resultado da Análise 734 (TSEE)</div>
+        <div class="search-box">
+          <input type="text" id="tsee-search" placeholder="Filtrar motivo (ex: CadÚnico, BPC, Duplicidade, CNPJ, Transferência...)" oninput="filterTseeScenarios()" />
+        </div>
+        <div class="pill-grid" id="tsee-scenarios"></div>
+
+        <!-- Campos dinâmicos específicos de cada parecer TSEE -->
+        <div id="tsee-dynamic-box" class="dynamic-params hidden">
+          <div class="dynamic-params-title">Parâmetros Específicos deste Parecer</div>
+          <div id="tsee-dynamic-fields"></div>
+        </div>
+      </div>
     </div>
 
-    <script>
-        // ==========================================
-        // DADOS PADRÃO E GERENCIAMENTO DE ESTADO
-        // ==========================================
-        const DEFAULT_TEMPLATES = [
-            {
-                id: 'conf-classe',
-                title: 'Confirmação de Classe',
-                body: 'Em visita realizada em campo, foi confirmado pelo agente que o imóvel é {classe}. Visita realizada pelo agente {agente}, matrícula {matricula}.'
-            },
-            {
-                id: 'imovel-fechado',
-                title: 'Imóvel Fechado / Ausente',
-                body: 'Em visita realizada em campo, o imóvel encontrava-se fechado e sem responsável no local no momento do atendimento (aparente perfil {classe}). Visita realizada pelo agente {agente}, matrícula {matricula}.'
-            },
-            {
-                id: 'ligacao-direta',
-                title: 'Ligação Direta / Irregularidade',
-                body: 'Em visita realizada em campo, foi constatada irregularidade / ligação direta no imóvel de classe {classe}, sendo executados os procedimentos técnicos cabíveis. Visita realizada pelo agente {agente}, matrícula {matricula}.'
-            },
-            {
-                id: 'cadastro-atualizado',
-                title: 'Cadastro Atualizado',
-                body: 'Em visita realizada em campo, foi realizada a vistoria e atualização cadastral do imóvel, confirmando a categoria {classe}. Visita realizada pelo agente {agente}, matrícula {matricula}.'
-            }
-        ];
+    <!-- ================= ÁREA COMUM: RESULTADO E CÓPIA ================= -->
+    <div class="card">
+      <div class="card-title">Texto Final Pronto para o Sistema</div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label for="extra-obs">Observação Complementar (Opcional)</label>
+        <input type="text" id="extra-obs" placeholder="Digite aqui caso precise acrescentar algum detalhe ao final do texto..." oninput="renderOutput()" />
+      </div>
 
-        const PROPERTY_CLASSES = [
-            { id: 'residencial', label: 'Residencial', icon: 'home' },
-            { id: 'comercial', label: 'Comercial', icon: 'store' },
-            { id: 'industrial', label: 'Industrial', icon: 'factory' },
-            { id: 'rural', label: 'Rural', icon: 'trees' },
-            { id: 'poder público', label: 'Poder Público', icon: 'landmark' }
-        ];
+      <textarea id="output-text" class="preview-box" readonly></textarea>
 
-        const DEFAULT_AGENTS = [
-            { name: 'Caio Cesar', id: '20981' }
-        ];
+      <div class="action-bar">
+        <div class="tools-left">
+          <button type="button" class="btn-secondary" id="btn-upper" onclick="toggleUppercase()">CAIXA ALTA: OFF</button>
+          <button type="button" class="btn-secondary" id="btn-date" onclick="toggleDate()">Data/Hora: OFF</button>
+        </div>
+        <button type="button" class="btn-copy" id="btn-copy" onclick="copyResult()">
+          Copiar Parecer (Ctrl + Enter)
+        </button>
+      </div>
+    </div>
 
-        // Estado da aplicação
-        let state = {
-            templates: [],
-            selectedTemplateId: 'conf-classe',
-            selectedClass: 'residencial',
-            agentName: 'Caio Cesar',
-            agentId: '20981',
-            agents: [],
-            extraObs: '',
-            includeDateTime: false,
-            isUppercase: false,
-            history: []
-        };
+    <!-- ================= HISTÓRICO ================= -->
+    <div class="card" id="history-card" style="display: none;">
+      <div class="card-title">Últimos Pareceres Copiados</div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+  </div>
 
-        // ==========================================
-        // INICIALIZAÇÃO E PERSISTÊNCIA (LOCALSTORAGE)
-        // ==========================================
-        function initApp() {
-            // Carregar modelos salvos ou usar padrão
-            const savedTemplates = localStorage.getItem('os_parecer_templates_v1');
-            state.templates = savedTemplates ? JSON.parse(savedTemplates) : JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+  <script>
+    // ================= ESTADO GLOBAL =================
+    let activeModule = "campo";
+    let isUppercase = false;
+    let includeDate = false;
+    let copyHistory = [];
 
-            // Carregar agentes salvos ou usar padrão (Caio Cesar)
-            const savedAgents = localStorage.getItem('os_parecer_agents_v1');
-            state.agents = savedAgents ? JSON.parse(savedAgents) : JSON.parse(JSON.stringify(DEFAULT_AGENTS));
+    // ================= DADOS MÓDULO 1: CAMPO =================
+    const campoScenarios = [
+      {
+        id: "confirmacao_classe",
+        label: "Confirmação de Classe",
+        needsClass: true,
+        build: (classe, nome, mat) =>
+          `Em visita realizada em campo, foi confirmado pelo agente que o imóvel é ${classe.toLowerCase()}. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
+      },
+      {
+        id: "imovel_fechado",
+        label: "Imóvel Fechado / Ausente",
+        needsClass: false,
+        build: (classe, nome, mat) =>
+          `Em visita realizada em campo, o imóvel encontrava-se fechado/sem morador no local no momento da vistoria, impossibilitando o acesso interno. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
+      },
+      {
+        id: "cadastro_atualizado",
+        label: "Cadastro e Medidor Conferidos",
+        needsClass: true,
+        build: (classe, nome, mat) =>
+          `Em visita realizada em campo, foram conferidos os dados cadastrais e o medidor da unidade consumidora, confirmando a atividade ${classe.toLowerCase()}. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
+      },
+      {
+        id: "imovel_demolido",
+        label: "Imóvel Demolido / Terreno Baldio",
+        needsClass: false,
+        build: (classe, nome, mat) =>
+          `Em visita realizada em campo, constatou-se que o imóvel encontra-se demolido / terreno baldio, sem edificação ativa no local. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
+      }
+    ];
 
-            // Garantir que Caio Cesar esteja sempre disponível se a lista ficar vazia
-            if (state.agents.length === 0) {
-                state.agents = JSON.parse(JSON.stringify(DEFAULT_AGENTS));
-            }
+    const classesImovel = ["Residencial", "Comercial", "Industrial", "Rural", "Poder Público"];
 
-            // Preencher inputs iniciais
-            document.getElementById('agent-name').value = state.agentName;
-            document.getElementById('agent-id').value = state.agentId;
+    const defaultAgents = [
+      { name: "Caio Cesar", id: "20981" }
+    ];
 
-            // Listeners de entrada em tempo real
-            document.getElementById('agent-name').addEventListener('input', (e) => {
-                state.agentName = e.target.value;
-                renderAgentChips();
-                updatePreview();
-            });
+    let agents = JSON.parse(localStorage.getItem("os_agents_v1")) || defaultAgents;
+    let selectedCampoScenario = "confirmacao_classe";
+    let selectedClass = "Residencial";
+    let currentAgent = { ...agents[0] };
 
-            document.getElementById('agent-id').addEventListener('input', (e) => {
-                state.agentId = e.target.value;
-                updatePreview();
-            });
+    // ================= DADOS MÓDULO 2: TARIFA SOCIAL (734) =================
+    const tseeScenarios = [
+      {
+        id: "fora_concessao",
+        title: "Fora da Área de Concessão – Outro Estado",
+        fields: [
+          { key: "municipio", label: "Município/UF informado no CadÚnico", default: "RIO BRANCO/AC" }
+        ],
+        build: (p) =>
+          `FORA DA ÁREA DE CONCESSÃO – OUTRO ESTADO\nCONFORME A RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, ART. 177, § 5º, PARA CLASSIFICAÇÃO NAS SUBCLASSES RESIDENCIAL BAIXA RENDA, COM FUNDAMENTO NA LEI Nº 12.212/2010, O ENDEREÇO CONSTANTE NO CADASTRO ÚNICO OU NO CADASTRO DE BENEFICIÁRIOS DO BPC DEVE ESTAR LOCALIZADO NA ÁREA DE CONCESSÃO OU PERMISSÃO DA DISTRIBUIDORA.\nVERIFICAMOS QUE O MUNICÍPIO DE CADASTRAMENTO INFORMADO NO CADÚNICO É ${p.municipio.toUpperCase()}, NÃO PERTENCENTE À ÁREA DE CONCESSÃO DESTA DISTRIBUIDORA. DESSA FORMA, ORIENTAMOS O CLIENTE A PROCURAR O CRAS PARA ATUALIZAR O CADASTRO FAMILIAR. APÓS A ATUALIZAÇÃO, PODERÁ SER SOLICITADA NOVA ANÁLISE PARA CONCESSÃO DO BENEFÍCIO.`
+      },
+      {
+        id: "imovel_comercial",
+        title: "Imóvel Comercial (Inelegível)",
+        fields: [],
+        build: () =>
+          `IMÓVEL COMERCIAL\nCONFORME O ART. 176 DA RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, A TARIFA SOCIAL DE ENERGIA ELÉTRICA É APLICÁVEL APENAS ÀS UNIDADES CONSUMIDORAS CLASSIFICADAS NA CLASSE RESIDENCIAL, DESTINADAS A FINS DE MORADIA.\nVERIFICAMOS QUE ESTA UNIDADE CONSUMIDORA ESTÁ CLASSIFICADA NA CLASSE COMERCIAL, NÃO SENDO ELEGÍVEL PARA A CONCESSÃO DO BENEFÍCIO DA TARIFA SOCIAL. CASO O IMÓVEL PASSE A SER UTILIZADO PARA FINS DE MORADIA, O CLIENTE DEVERÁ SOLICITAR A RECLASSIFICAÇÃO DA UNIDADE CONSUMIDORA PARA A CLASSE RESIDENCIAL, OBSERVADOS OS CRITÉRIOS ESTABELECIDOS NA REGULAMENTAÇÃO VIGENTE.`
+      },
+      {
+        id: "nenhum_registro",
+        title: "Nenhum Registro Localizado no CadÚnico",
+        fields: [],
+        build: () =>
+          `NENHUM REGISTRO LOCALIZADO NO CADÚNICO\nO CADÚNICO INFORMA: "NENHUM REGISTRO ENCONTRADO"\nORIENTAR O CLIENTE A PROCURAR O CRAS PARA ATUALIZAÇÃO DOS DADOS CADASTRAIS.`
+      },
+      {
+        id: "cadastro_excluido",
+        title: "Cadastro Excluído no CadÚnico",
+        fields: [],
+        build: () =>
+          `CADASTRO EXCLUÍDO\nO CADÚNICO INFORMA SITUAÇÃO CADASTRAL "EXCLUÍDO".\nORIENTAR O CLIENTE A PROCURAR O CRAS PARA REGULARIZAÇÃO DO CADASTRO.`
+      },
+      {
+        id: "beneficio_concedido",
+        title: "Cadastro com Benefício Concedido (TSEE / BPC)",
+        subOptions: [
+          {
+            key: "tsee",
+            label: "Tarifa Social (Código Familiar)",
+            text: `CADASTRO COM BENEFÍCIO CONCEDIDO - TARIFA SOCIAL\nBENEFÍCIO CADASTRADO COM CÓDIGO FAMILIAR, CONFORME INFORMAÇÕES DISPONIBILIZADAS PELO SISTEMA DATAPREV.`
+          },
+          {
+            key: "bpc",
+            label: "BPC (Código Familiar + BPC)",
+            text: `CADASTRO COM BENEFÍCIO CONCEDIDO - BPC\nBENEFÍCIO CADASTRADO COM CÓDIGO FAMILIAR E BPC, CONFORME INFORMAÇÕES DISPONIBILIZADAS PELO SISTEMA DATAPREV E PELOS DADOS FORNECIDOS PELA ANEEL.`
+          }
+        ],
+        build: (p, sub) => sub.text
+      },
+      {
+        id: "atualizacao_cadastral_beneficio",
+        title: "Atualização Cadastral do Benefício (Dataprev)",
+        fields: [],
+        build: () =>
+          `ATUALIZAÇÃO CADASTRAL DO BENEFÍCIO\nCADASTRO ATUALIZADO CONFORME INFORMAÇÕES DISPONIBILIZADAS PELO SISTEMA DATAPREV.`
+      },
+      {
+        id: "desconto_social_renda",
+        title: "Renda Per Capita Superior a ½ Salário-Mínimo / Desconto Social",
+        subOptions: [
+          {
+            key: "indeferido_meio_sm",
+            label: "Indeferido (Renda > ½ SM)",
+            text: `RENDA PER CAPITA SUPERIOR A MEIO SALÁRIO-MÍNIMO\nO CADÚNICO INFORMA RENDA PER CAPITA SUPERIOR A MEIO SALÁRIO-MÍNIMO.\nANÁLISE FUNDAMENTADA NO ART. 177, INCISO I, ALÍNEA "A", DA RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, COM FUNDAMENTO NA LEI Nº 12.212/2010.\nORIENTAR O CLIENTE A ATUALIZAR O CADASTRO JUNTO AO CRAS E APRESENTAR O COMPROVANTE DE VALIDAÇÃO CADASTRAL. NOS CASOS DE BPC, APRESENTAR TAMBÉM A CARTA DE CONCESSÃO DO INSS OU O CARTÃO DE BENEFICIÁRIO DO BPC.`
+          },
+          {
+            key: "concedido_desconto_social",
+            label: "Concedido Desconto Social (> ½ SM e ≤ 1 SM)",
+            text: `DESCONTO SOCIAL / RENDA PER CAPITA SUPERIOR A MEIO SALÁRIO-MÍNIMO\nFOI CONCEDIDO O BENEFÍCIO DESCONTO SOCIAL, EM RAZÃO DA RENDA PER CAPITA SER SUPERIOR A MEIO SALÁRIO-MÍNIMO E IGUAL OU INFERIOR A UM SALÁRIO-MÍNIMO.`
+          }
+        ],
+        build: (p, sub) => sub.text
+      },
+      {
+        id: "cadastro_automatico_ti",
+        title: "Cadastro de Benefício Automático (TI / Ajuri)",
+        fields: [],
+        build: () =>
+          `CADASTRO DE BENEFÍCIO AUTOMÁTICO (TI)\nA UNIDADE CONSUMIDORA JÁ CONSTA COMO BENEFICIÁRIA DA TARIFA SOCIAL DE ENERGIA ELÉTRICA (TSEE). O BENEFÍCIO FOI VALIDADO AUTOMATICAMENTE POR MEIO DO CRUZAMENTO DAS BASES DE DADOS DO GOVERNO FEDERAL (CECAD E/OU SUASWEB BPC) COM O SISTEMA AJURI.`
+      },
+      {
+        id: "cadastro_desatualizado",
+        title: "Cadastro Desatualizado no CadÚnico (> 2 anos)",
+        fields: [
+          { key: "data_limite", label: "Data Limite para Atualização do Cadastro", default: "04/01/2026" }
+        ],
+        build: (p) =>
+          `CADASTRO DESATUALIZADO NO CADÚNICO\nO SISTEMA DATAPREV INFORMA QUE O CADASTRO ENCONTRA-SE DESATUALIZADO.\nCONFORME O ART. 177, § 2º, DA RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, A ÚLTIMA ATUALIZAÇÃO CADASTRAL NO CADÚNICO DEVE TER SIDO REALIZADA HÁ, NO MÁXIMO, DOIS ANOS, CONDIÇÃO VERIFICADA NO MOMENTO DA CONCESSÃO DO BENEFÍCIO.\nDATA LIMITE PARA ATUALIZAÇÃO DO CADASTRO: ${p.data_limite}.\nORIENTAR O CLIENTE A ATUALIZAR O CADASTRO ÚNICO JUNTO AO CRAS.`
+      },
+      {
+        id: "beneficio_outra_uc",
+        title: "Benefício Já Cadastrado em Outra UC",
+        fields: [
+          { key: "uc_ativa", label: "UC onde o benefício já está concedido", default: "2.156.467-1" }
+        ],
+        build: (p) =>
+          `BENEFÍCIO JÁ CADASTRADO EM OUTRA UNIDADE CONSUMIDORA\nCONFORME O ART. 177, § 3º, DA RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, CADA FAMÍLIA TEM DIREITO AO BENEFÍCIO DA TARIFA SOCIAL EM APENAS UMA UNIDADE CONSUMIDORA.\nVERIFICAMOS QUE O BENEFÍCIO VINCULADO A ESTE CÓDIGO FAMILIAR JÁ ESTÁ CONCEDIDO PARA A UNIDADE CONSUMIDORA ${p.uc_ativa}.\nCASO O CLIENTE DESEJE QUE O BENEFÍCIO SEJA APLICADO NESTA UNIDADE CONSUMIDORA, DEVERÁ SER SOLICITADA NOVA ORDEM DE SERVIÇO PARA TRANSFERÊNCIA DO BENEFÍCIO.`
+      },
+      {
+        id: "ja_beneficiario_atualizacao",
+        title: "Cliente Já Beneficiário (Apenas Atualização Cadastral)",
+        subOptions: [
+          {
+            key: "ja_tsee",
+            label: "Tarifa Social",
+            text: `ATUALIZAÇÃO CADASTRAL - TARIFA SOCIAL\nO CLIENTE JÁ É BENEFICIÁRIO DA TARIFA SOCIAL NESTA UNIDADE CONSUMIDORA. FOI REALIZADA APENAS A ATUALIZAÇÃO CADASTRAL.`
+          },
+          {
+            key: "ja_desconto",
+            label: "Desconto Social",
+            text: `ATUALIZAÇÃO CADASTRAL - DESCONTO SOCIAL\nO CLIENTE JÁ É BENEFICIÁRIO DO DESCONTO SOCIAL NESTA UNIDADE CONSUMIDORA. FOI REALIZADA APENAS A ATUALIZAÇÃO CADASTRAL.`
+          }
+        ],
+        build: (p, sub) => sub.text
+      },
+      {
+        id: "duplicidade_sistema",
+        title: "Duplicidade de Benefício no Sistema",
+        fields: [
+          { key: "uc_mantida", label: "Unidade Consumidora (UC) Atualizada", default: "0.000.000-0" },
+          { key: "os_registro", label: "Número da Ordem de Serviço (OS)", default: "00000000" }
+        ],
+        build: (p) =>
+          `DUPLICIDADE DE BENEFÍCIO NO SISTEMA\nDURANTE A ANÁLISE, FOI IDENTIFICADA DUPLICIDADE NA VINCULAÇÃO DO BENEFÍCIO DA TARIFA SOCIAL DE ENERGIA ELÉTRICA PARA O MESMO GRUPO FAMILIAR.\nEM CONFORMIDADE COM O ART. 177, § 3º, DA RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, QUE ESTABELECE QUE CADA FAMÍLIA TEM DIREITO AO BENEFÍCIO EM APENAS UMA UNIDADE CONSUMIDORA, FOI REALIZADA A REGULARIZAÇÃO CADASTRAL.\nO BENEFÍCIO FOI ATUALIZADO PARA A UNIDADE CONSUMIDORA ${p.uc_mantida}, CONFORME REGISTRADO NA ORDEM DE SERVIÇO ${p.os_registro}.`
+      },
+      {
+        id: "transferencia_beneficio",
+        title: "Transferência de Benefício entre UCs",
+        fields: [
+          { key: "uc_origem", label: "UC de Origem (Anterior)", default: "2.457.906-8" },
+          { key: "uc_destino", label: "UC de Destino (Atual)", default: "2.457.907-6" }
+        ],
+        build: (p) =>
+          `TRANSFERÊNCIA DE BENEFÍCIO\nO BENEFÍCIO DA TARIFA SOCIAL FOI TRANSFERIDO DA UNIDADE CONSUMIDORA ${p.uc_origem} PARA A UNIDADE CONSUMIDORA ${p.uc_destino}.`
+      },
+      {
+        id: "nis_invalido",
+        title: "Código Familiar / NIS Inválido",
+        fields: [],
+        build: () =>
+          `CÓDIGO FAMILIAR/NIS INVÁLIDO\nDURANTE A ANÁLISE, VERIFICAMOS QUE O CÓDIGO FAMILIAR/NIS INFORMADO É INVÁLIDO OU NÃO FOI LOCALIZADO NA BASE DE DADOS DO CADÚNICO. DESSA FORMA, NÃO FOI POSSÍVEL VALIDAR OS REQUISITOS PARA CONCESSÃO DO BENEFÍCIO DA TARIFA SOCIAL DE ENERGIA ELÉTRICA.\nORIENTAMOS O CLIENTE A VERIFICAR A NUMERAÇÃO INFORMADA E, CASO NECESSÁRIO, PROCURAR O CRAS PARA CONFIRMAR OU ATUALIZAR OS DADOS CADASTRAIS. APÓS A REGULARIZAÇÃO, PODERÁ SER SOLICITADA NOVA ANÁLISE DO BENEFÍCIO.`
+      },
+      {
+        id: "exclusao_pedido_cliente",
+        title: "Exclusão do Benefício a Pedido do Cliente",
+        fields: [],
+        build: () =>
+          `EXCLUSÃO DO BENEFÍCIO A PEDIDO DO CLIENTE\nCONFORME SOLICITAÇÃO DO CLIENTE, FOI REALIZADO O CANCELAMENTO DO BENEFÍCIO DA TARIFA SOCIAL DE ENERGIA ELÉTRICA DESTA UNIDADE CONSUMIDORA.`
+      },
+      {
+        id: "titularidade_pj",
+        title: "Titularidade em Nome de Pessoa Jurídica (CNPJ)",
+        fields: [],
+        build: () =>
+          `TITULARIDADE DA UNIDADE CONSUMIDORA EM NOME DE PESSOA JURÍDICA\nESCLARECEMOS QUE A UNIDADE CONSUMIDORA ESTÁ CADASTRADA EM NOME DE PESSOA JURÍDICA (CNPJ). CONFORME A RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, A TARIFA SOCIAL DE ENERGIA ELÉTRICA (TSEE) POSSUI CRITÉRIOS ESPECÍFICOS DE ELEGIBILIDADE E NÃO PODE SER VINCULADA A UMA UNIDADE CUJO TITULAR SEJA PESSOA JURÍDICA.\nORIENTAMOS QUE, CASO O IMÓVEL SEJA DE USO RESIDENCIAL E O RESPONSÁVEL ATENDA AOS CRITÉRIOS PARA RECEBIMENTO DO BENEFÍCIO, SEJA SOLICITADA A ALTERAÇÃO DA TITULARIDADE DA UNIDADE CONSUMIDORA PARA PESSOA FÍSICA, MEDIANTE APRESENTAÇÃO DA DOCUMENTAÇÃO NECESSÁRIA.\nAPÓS A REGULARIZAÇÃO DA TITULARIDADE, O BENEFÍCIO PODERÁ SER ANALISADO CONFORME OS CRITÉRIOS VIGENTES.`
+      }
+    ];
 
-            document.getElementById('extra-obs').addEventListener('input', (e) => {
-                state.extraObs = e.target.value;
-                updatePreview();
-            });
+    let selectedTseeId = tseeScenarios[0].id;
+    let tseeParamValues = {};
+    let selectedTseeSubKey = {};
 
-            document.getElementById('include-datetime').addEventListener('change', (e) => {
-                state.includeDateTime = e.target.checked;
-                updatePreview();
-            });
-
-            // Atalho de teclado Ctrl+Enter para copiar rapidamente
-            document.addEventListener('keydown', (e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                    e.preventDefault();
-                    copyParecer();
-                }
-            });
-
-            // Renderizar componentes iniciais
-            renderScenarios();
-            renderClasses();
-            renderAgentChips();
-            updatePreview();
-            lucide.createIcons();
+    // ================= INICIALIZAÇÃO =================
+    function init() {
+      // Inicializa valores padrão dos parâmetros TSEE
+      tseeScenarios.forEach(s => {
+        if (s.fields) {
+          s.fields.forEach(f => {
+            tseeParamValues[`${s.id}_${f.key}`] = f.default;
+          });
         }
-
-        // ==========================================
-        // RENDERIZAÇÃO DA INTERFACE
-        // ==========================================
-        function renderScenarios() {
-            const container = document.getElementById('scenario-list');
-            container.innerHTML = '';
-
-            state.templates.forEach(tpl => {
-                const isSelected = tpl.id === state.selectedTemplateId;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.onclick = () => selectScenario(tpl.id);
-                btn.className = `text-left p-3.5 rounded-[12px] border transition-all flex items-center justify-between gap-2 cursor-pointer ${
-                    isSelected
-                        ? 'bg-[#F47920] text-white border-[#F47920] shadow-sm font-bold'
-                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-[#cbd5e1] font-medium'
-                }`;
-
-                btn.innerHTML = `
-                    <span class="text-sm truncate">${escapeHtml(tpl.title)}</span>
-                    <i data-lucide="${isSelected ? 'check-circle-2' : 'circle'}" class="w-4 h-4 shrink-0 ${isSelected ? 'text-white' : 'text-slate-400'}"></i>
-                `;
-                container.appendChild(btn);
-            });
-
-            // Verifica se o modelo atual utiliza {classe} para destacar ou suavizar a seção 2
-            const currentTpl = state.templates.find(t => t.id === state.selectedTemplateId);
-            const classSection = document.getElementById('class-section');
-            const classHint = document.getElementById('class-hint');
-            if (currentTpl && !currentTpl.body.includes('{classe}')) {
-                classSection.classList.add('opacity-60');
-                classHint.textContent = 'Não utilizado neste modelo';
-            } else {
-                classSection.classList.remove('opacity-60');
-                classHint.textContent = 'Clique para selecionar';
-            }
-
-            lucide.createIcons();
+        if (s.subOptions && s.subOptions.length > 0) {
+          selectedTseeSubKey[s.id] = s.subOptions[0].key;
         }
+      });
 
-        function renderClasses() {
-            const container = document.getElementById('class-buttons');
-            container.innerHTML = '';
+      document.getElementById("agent-name").value = currentAgent.name;
+      document.getElementById("agent-id").value = currentAgent.id;
 
-            PROPERTY_CLASSES.forEach(cls => {
-                const isSelected = cls.id === state.selectedClass;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.onclick = () => selectClass(cls.id);
-                btn.className = `flex flex-col items-center justify-center p-3 rounded-[12px] border transition-all gap-1.5 cursor-pointer ${
-                    isSelected
-                        ? 'bg-[#F47920] text-white border-[#F47920] shadow-sm font-bold scale-[1.02]'
-                        : 'bg-slate-50 hover:bg-[#FFF3EB] hover:border-[#F47920]/50 text-slate-700 border-[#cbd5e1] font-medium'
-                }`;
+      renderCampoUI();
+      renderTseeUI();
+      renderOutput();
+    }
 
-                btn.innerHTML = `
-                    <i data-lucide="${cls.icon}" class="w-5 h-5 ${isSelected ? 'text-white' : 'text-[#F47920]'}"></i>
-                    <span class="text-xs text-center leading-tight">${cls.label}</span>
-                `;
-                container.appendChild(btn);
-            });
+    function switchModule(mod) {
+      activeModule = mod;
+      document.getElementById("tab-campo").classList.toggle("active", mod === "campo");
+      document.getElementById("tab-tsee").classList.toggle("active", mod === "tsee");
+      document.getElementById("module-campo").classList.toggle("hidden", mod !== "campo");
+      document.getElementById("module-tsee").classList.toggle("hidden", mod !== "tsee");
+      renderOutput();
+    }
 
-            lucide.createIcons();
+    // ================= RENDERIZAÇÃO MÓDULO 1 (CAMPO) =================
+    function renderCampoUI() {
+      const scenContainer = document.getElementById("campo-scenarios");
+      scenContainer.innerHTML = campoScenarios
+        .map(
+          s => `<button type="button" class="pill-btn ${s.id === selectedCampoScenario ? "active" : ""}" onclick="selectCampoScenario('${s.id}')">${s.label}</button>`
+        )
+        .join("");
+
+      const currentScenObj = campoScenarios.find(s => s.id === selectedCampoScenario);
+      document.getElementById("campo-class-card").classList.toggle("hidden", !currentScenObj.needsClass);
+
+      const classContainer = document.getElementById("campo-classes");
+      classContainer.innerHTML = classesImovel
+        .map(
+          c => `<button type="button" class="pill-btn ${c === selectedClass ? "active" : ""}" onclick="selectClass('${c}')">${c}</button>`
+        )
+        .join("");
+
+      renderAgentList();
+    }
+
+    function renderAgentList() {
+      const list = document.getElementById("agent-list");
+      list.innerHTML = agents
+        .map((ag, idx) => {
+          const isActive = ag.name === currentAgent.name && ag.id === currentAgent.id;
+          return `
+            <div class="agent-chip ${isActive ? "active" : ""}">
+              <button type="button" class="select-agent" onclick="selectAgent(${idx})">${ag.name} (${ag.id})</button>
+              ${agents.length > 1 ? `<button type="button" class="del-agent" title="Remover" onclick="removeAgent(${idx})">✕</button>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function selectCampoScenario(id) {
+      selectedCampoScenario = id;
+      renderCampoUI();
+      renderOutput();
+    }
+
+    function selectClass(c) {
+      selectedClass = c;
+      renderCampoUI();
+      renderOutput();
+    }
+
+    function selectAgent(idx) {
+      currentAgent = { ...agents[idx] };
+      document.getElementById("agent-name").value = currentAgent.name;
+      document.getElementById("agent-id").value = currentAgent.id;
+      renderAgentList();
+      renderOutput();
+    }
+
+    function updateAgentFromInputs() {
+      currentAgent.name = document.getElementById("agent-name").value.trim() || "Não informado";
+      currentAgent.id = document.getElementById("agent-id").value.trim() || "00000";
+      renderAgentList();
+      renderOutput();
+    }
+
+    function saveNewAgent() {
+      const name = document.getElementById("agent-name").value.trim();
+      const id = document.getElementById("agent-id").value.trim();
+      if (!name || !id) {
+        alert("Preencha o Nome do Agente e a Matrícula antes de salvar.");
+        return;
+      }
+      const exists = agents.some(a => a.name.toLowerCase() === name.toLowerCase() && a.id === id);
+      if (!exists) {
+        agents.push({ name, id });
+        localStorage.setItem("os_agents_v1", JSON.stringify(agents));
+      }
+      currentAgent = { name, id };
+      renderAgentList();
+      renderOutput();
+    }
+
+    function removeAgent(idx) {
+      agents.splice(idx, 1);
+      localStorage.setItem("os_agents_v1", JSON.stringify(agents));
+      if (agents.length > 0) {
+        selectAgent(0);
+      }
+    }
+
+    // ================= RENDERIZAÇÃO MÓDULO 2 (TARIFA SOCIAL) =================
+    function renderTseeUI() {
+      const filterText = (document.getElementById("tsee-search")?.value || "").toLowerCase();
+      const container = document.getElementById("tsee-scenarios");
+
+      const filtered = tseeScenarios.filter(s => s.title.toLowerCase().includes(filterText));
+
+      container.innerHTML = filtered
+        .map(
+          s => `<button type="button" class="pill-btn ${s.id === selectedTseeId ? "active" : ""}" onclick="selectTseeScenario('${s.id}')">${s.title}</button>`
+        )
+        .join("");
+
+      renderTseeDynamicFields();
+    }
+
+    function filterTseeScenarios() {
+      renderTseeUI();
+    }
+
+    function selectTseeScenario(id) {
+      selectedTseeId = id;
+      renderTseeUI();
+      renderOutput();
+    }
+
+    function renderTseeDynamicFields() {
+      const scenario = tseeScenarios.find(s => s.id === selectedTseeId);
+      const box = document.getElementById("tsee-dynamic-box");
+      const fieldsContainer = document.getElementById("tsee-dynamic-fields");
+
+      const hasFields = scenario.fields && scenario.fields.length > 0;
+      const hasSub = scenario.subOptions && scenario.subOptions.length > 0;
+
+      if (!hasFields && !hasSub) {
+        box.classList.add("hidden");
+        fieldsContainer.innerHTML = "";
+        return;
+      }
+
+      box.classList.remove("hidden");
+      let html = "";
+
+      if (hasSub) {
+        const currentSub = selectedTseeSubKey[scenario.id];
+        html += `<div class="pill-grid" style="margin-bottom: ${hasFields ? "12px" : "0"};">`;
+        scenario.subOptions.forEach(opt => {
+          html += `<button type="button" class="pill-btn ${opt.key === currentSub ? "active" : ""}" onclick="selectTseeSubOption('${scenario.id}', '${opt.key}')">${opt.label}</button>`;
+        });
+        html += `</div>`;
+      }
+
+      if (hasFields) {
+        html += `<div class="form-row" style="margin-top: 0;">`;
+        scenario.fields.forEach(f => {
+          const stateKey = `${scenario.id}_${f.key}`;
+          const val = tseeParamValues[stateKey] || "";
+          html += `
+            <div class="form-group">
+              <label>${f.label}</label>
+              <input type="text" value="${val}" oninput="updateTseeParam('${stateKey}', this.value)" />
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      fieldsContainer.innerHTML = html;
+    }
+
+    function selectTseeSubOption(scenId, subKey) {
+      selectedTseeSubKey[scenId] = subKey;
+      renderTseeDynamicFields();
+      renderOutput();
+    }
+
+    function updateTseeParam(stateKey, value) {
+      tseeParamValues[stateKey] = value;
+      renderOutput();
+    }
+
+    // ================= GERAÇÃO DO TEXTO FINAL =================
+    function renderOutput() {
+      let text = "";
+
+      if (activeModule === "campo") {
+        const scen = campoScenarios.find(s => s.id === selectedCampoScenario);
+        text = scen.build(selectedClass, currentAgent.name, currentAgent.id);
+      } else {
+        const scen = tseeScenarios.find(s => s.id === selectedTseeId);
+        const params = {};
+        if (scen.fields) {
+          scen.fields.forEach(f => {
+            params[f.key] = tseeParamValues[`${scen.id}_${f.key}`] || f.default;
+          });
         }
-
-        function renderAgentChips() {
-            const container = document.getElementById('agent-chips');
-            container.innerHTML = '';
-
-            state.agents.forEach((agent, index) => {
-                const isSelected =
-                    agent.name.trim().toLowerCase() === state.agentName.trim().toLowerCase() &&
-                    agent.id.trim() === state.agentId.trim();
-
-                const wrapper = document.createElement('div');
-                wrapper.className = `inline-flex items-center rounded-full border text-xs transition-all overflow-hidden ${
-                    isSelected
-                        ? 'bg-[#F47920] text-white border-[#F47920] font-bold shadow-xs'
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-[#cbd5e1] font-medium'
-                }`;
-
-                const selectBtn = document.createElement('button');
-                selectBtn.type = 'button';
-                selectBtn.onclick = () => selectAgent(agent.name, agent.id);
-                selectBtn.className = 'px-3 py-1.5 flex items-center gap-1.5 cursor-pointer';
-                selectBtn.innerHTML = `
-                    <i data-lucide="user-check" class="w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-[#F47920]'}"></i>
-                    <span>${escapeHtml(agent.name)}</span>
-                    <span class="opacity-80 text-[11px]">(${escapeHtml(agent.id)})</span>
-                `;
-                wrapper.appendChild(selectBtn);
-
-                // Permite excluir agentes cadastrados (exceto se for o único restante)
-                if (state.agents.length > 1) {
-                    const delBtn = document.createElement('button');
-                    delBtn.type = 'button';
-                    delBtn.title = 'Remover agente salvo';
-                    delBtn.onclick = (e) => {
-                        e.stopPropagation();
-                        removeAgent(index);
-                    };
-                    delBtn.className = `pr-2.5 pl-1 py-1.5 hover:opacity-75 cursor-pointer ${
-                        isSelected ? 'text-white' : 'text-slate-400 hover:text-red-500'
-                    }`;
-                    delBtn.innerHTML = `<i data-lucide="x" class="w-3 h-3"></i>`;
-                    wrapper.appendChild(delBtn);
-                }
-
-                container.appendChild(wrapper);
-            });
-
-            lucide.createIcons();
+        let subObj = null;
+        if (scen.subOptions) {
+          const k = selectedTseeSubKey[scen.id];
+          subObj = scen.subOptions.find(o => o.key === k) || scen.subOptions[0];
         }
+        text = scen.build(params, subObj);
+      }
 
-        // ==========================================
-        // AÇÕES DO USUÁRIO E MONTAGEM DO TEXTO
-        // ==========================================
-        function selectScenario(id) {
-            state.selectedTemplateId = id;
-            renderScenarios();
-            updatePreview();
-        }
+      const obs = document.getElementById("extra-obs").value.trim();
+      if (obs) {
+        text += `\nOBS: ${obs}`;
+      }
 
-        function selectClass(classId) {
-            state.selectedClass = classId;
-            renderClasses();
-            updatePreview();
-        }
+      if (includeDate) {
+        const now = new Date();
+        const dt = now.toLocaleDateString("pt-BR") + " às " + now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        text += `\n[Registrado em ${dt}]`;
+      }
 
-        function selectAgent(name, id) {
-            state.agentName = name;
-            state.agentId = id;
-            document.getElementById('agent-name').value = name;
-            document.getElementById('agent-id').value = id;
-            renderAgentChips();
-            updatePreview();
-        }
+      if (isUppercase) {
+        text = text.toUpperCase();
+      }
 
-        function saveCurrentAgent() {
-            const name = document.getElementById('agent-name').value.trim();
-            const id = document.getElementById('agent-id').value.trim();
+      document.getElementById("output-text").value = text;
+    }
 
-            if (!name || !id) {
-                showToast('Preencha o Nome e a Matrícula antes de salvar.');
-                return;
-            }
+    function toggleUppercase() {
+      isUppercase = !isUppercase;
+      const btn = document.getElementById("btn-upper");
+      btn.textContent = `CAIXA ALTA: ${isUppercase ? "ON" : "OFF"}`;
+      btn.classList.toggle("active-toggle", isUppercase);
+      renderOutput();
+    }
 
-            // Atualiza se já existir pelo nome ou matrícula, senão adiciona
-            const existingIndex = state.agents.findIndex(
-                a => a.name.toLowerCase() === name.toLowerCase() || a.id === id
-            );
+    function toggleDate() {
+      includeDate = !includeDate;
+      const btn = document.getElementById("btn-date");
+      btn.textContent = `Data/Hora: ${includeDate ? "ON" : "OFF"}`;
+      btn.classList.toggle("active-toggle", includeDate);
+      renderOutput();
+    }
 
-            if (existingIndex >= 0) {
-                state.agents[existingIndex] = { name, id };
-            } else {
-                state.agents.push({ name, id });
-            }
+    function copyResult() {
+      const textarea = document.getElementById("output-text");
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(textarea.value);
 
-            localStorage.setItem('os_parecer_agents_v1', JSON.stringify(state.agents));
-            renderAgentChips();
-            showToast(`Agente ${name} (${id}) salvo!`);
-        }
+      const btn = document.getElementById("btn-copy");
+      btn.textContent = "✓ Copiado com Sucesso!";
+      btn.classList.add("copied");
+      setTimeout(() => {
+        btn.textContent = "Copiar Parecer (Ctrl + Enter)";
+        btn.classList.remove("copied");
+      }, 1800);
 
-        function removeAgent(index) {
-            state.agents.splice(index, 1);
-            localStorage.setItem('os_parecer_agents_v1', JSON.stringify(state.agents));
-            renderAgentChips();
-            showToast('Agente removido da lista.');
-        }
+      addToHistory(textarea.value);
+    }
 
-        function setUppercase(flag) {
-            state.isUppercase = flag;
-            const btnNormal = document.getElementById('btn-case-normal');
-            const btnUpper = document.getElementById('btn-case-upper');
+    function addToHistory(text) {
+      if (copyHistory[0] === text) return;
+      copyHistory.unshift(text);
+      if (copyHistory.length > 5) copyHistory.pop();
 
-            if (flag) {
-                btnUpper.className = 'px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer bg-white text-[#F47920] shadow-sm';
-                btnNormal.className = 'px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer text-slate-600 hover:text-slate-900';
-            } else {
-                btnNormal.className = 'px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer bg-white text-[#F47920] shadow-sm';
-                btnUpper.className = 'px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer text-slate-600 hover:text-slate-900';
-            }
-            updatePreview();
-        }
+      const card = document.getElementById("history-card");
+      const list = document.getElementById("history-list");
+      card.style.display = "block";
 
-        function getFormattedDateTime() {
-            const now = new Date();
-            const dia = String(now.getDate()).padStart(2, '0');
-            const mes = String(now.getMonth() + 1).padStart(2, '0');
-            const ano = now.getFullYear();
-            const hora = String(now.getHours()).padStart(2, '0');
-            const min = String(now.getMinutes()).padStart(2, '0');
-            return `${dia}/${mes}/${ano} às ${hora}:${min}`;
-        }
+      list.innerHTML = copyHistory
+        .map(
+          (item, i) => `
+          <div class="history-item">
+            <span title="${item.replace(/"/g, "&quot;")}">${item.replace(/\n/g, " • ")}</span>
+            <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 0.78rem;" onclick="copyHistoryItem(${i})">Copiar</button>
+          </div>
+        `
+        )
+        .join("");
+    }
 
-        function generateFinalText() {
-            const tpl = state.templates.find(t => t.id === state.selectedTemplateId) || state.templates[0];
-            const agenteTexto = state.agentName.trim() || '[NOME DO AGENTE]';
-            const matriculaTexto = state.agentId.trim() || '[MATRÍCULA]';
-            const classeTexto = state.selectedClass;
+    function copyHistoryItem(idx) {
+      navigator.clipboard.writeText(copyHistory[idx]);
+    }
 
-            // Substituição das variáveis no modelo selecionado
-            let text = tpl.body
-                .replace(/\{classe\}/gi, classeTexto)
-                .replace(/\{agente\}/gi, agenteTexto)
-                .replace(/\{matricula\}/gi, matriculaTexto);
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && e.key === "Enter") {
+        copyResult();
+      }
+    });
 
-            // Inserir observação extra de forma limpa, se preenchida
-            const obs = state.extraObs.trim();
-            if (obs) {
-                // Garante que o texto base termine com ponto antes de adicionar a observação
-                if (!text.endsWith('.')) text += '.';
-                const obsClean = obs.endsWith('.') ? obs : obs + '.';
-                // Capitaliza a primeira letra da observação
-                const obsFormatted = obsClean.charAt(0).toUpperCase() + obsClean.slice(1);
-                text += ` Observação: ${obsFormatted}`;
-            }
-
-            // Inserir Data e Hora atual se o toggle estiver ativo
-            const dtBadge = document.getElementById('datetime-preview-badge');
-            if (state.includeDateTime) {
-                const dtStr = getFormattedDateTime();
-                dtBadge.textContent = dtStr;
-                dtBadge.classList.remove('hidden');
-                if (!text.endsWith('.')) text += '.';
-                text += ` Registro em ${dtStr}.`;
-            } else {
-                dtBadge.classList.add('hidden');
-            }
-
-            // Aplicar Caixa Alta se selecionado
-            if (state.isUppercase) {
-                text = text.toUpperCase();
-            }
-
-            return text;
-        }
-
-        function updatePreview() {
-            const finalOutput = document.getElementById('final-output');
-            const charCount = document.getElementById('char-count');
-            const text = generateFinalText();
-
-            finalOutput.value = text;
-            charCount.textContent = `${text.length} caracteres`;
-        }
-
-        // ==========================================
-        // CÓPIA PARA ÁREA DE TRANSFERÊNCIA E HISTÓRICO
-        // ==========================================
-        function copyToClipboardFallback(text) {
-            const textarea = document.getElementById('final-output');
-            const previousValue = textarea.value;
-            textarea.value = text;
-            textarea.select();
-            textarea.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-            } catch (err) {
-                console.error('Erro ao copiar texto:', err);
-            }
-            textarea.value = previousValue;
-            window.getSelection().removeAllRanges();
-        }
-
-        function copyParecer(customText = null) {
-            const textToCopy = customText || document.getElementById('final-output').value;
-            if (!textToCopy) return;
-
-            copyToClipboardFallback(textToCopy);
-
-            // Feedback visual no botão principal (se não for cópia vinda do histórico)
-            if (!customText) {
-                const btn = document.getElementById('copy-btn');
-                const btnText = document.getElementById('copy-btn-text');
-                const icon = document.getElementById('copy-icon');
-
-                btn.classList.remove('bg-[#F47920]', 'hover:bg-[#d96512]');
-                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-                btnText.textContent = 'Copiado!';
-                icon.setAttribute('data-lucide', 'check-circle');
-                lucide.createIcons();
-
-                setTimeout(() => {
-                    btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-                    btn.classList.add('bg-[#F47920]', 'hover:bg-[#d96512]');
-                    btnText.textContent = 'Copiar Parecer';
-                    icon.setAttribute('data-lucide', 'copy');
-                    lucide.createIcons();
-                }, 1800);
-
-                addToHistory(textToCopy);
-            } else {
-                showToast('Parecer do histórico copiado!');
-            }
-        }
-
-        function addToHistory(text) {
-            // Evita duplicar exatamente o mesmo texto no topo consecutivo
-            if (state.history.length > 0 && state.history[0].text === text) {
-                state.history[0].time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                renderHistory();
-                return;
-            }
-
-            state.history.unshift({
-                text: text,
-                time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-            });
-
-            // Mantém apenas os últimos 5 itens
-            if (state.history.length > 5) {
-                state.history.pop();
-            }
-
-            renderHistory();
-        }
-
-        function renderHistory() {
-            const container = document.getElementById('history-list');
-            const clearBtn = document.getElementById('clear-history-btn');
-
-            if (state.history.length === 0) {
-                clearBtn.classList.add('hidden');
-                container.innerHTML = `
-                    <div class="text-center py-6 px-3 bg-slate-50 rounded-[12px] border border-dashed border-[#cbd5e1]">
-                        <p class="text-xs text-slate-400">Nenhum parecer copiado ainda nesta sessão.</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Clique em "Copiar Parecer" para registrar aqui.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            clearBtn.classList.remove('hidden');
-            container.innerHTML = '';
-
-            state.history.forEach((item, idx) => {
-                const div = document.createElement('div');
-                div.className = 'p-3 bg-slate-50 hover:bg-white border border-[#cbd5e1] rounded-[12px] transition-all flex items-start justify-between gap-2.5 group';
-                div.innerHTML = `
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-1.5 mb-1">
-                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">${item.time}</span>
-                        </div>
-                        <p class="text-xs text-slate-700 line-clamp-2 leading-relaxed">${escapeHtml(item.text)}</p>
-                    </div>
-                    <button type="button" onclick="copyHistoryItem(${idx})" title="Copiar novamente"
-                        class="shrink-0 p-2 rounded-[10px] bg-white hover:bg-[#F47920] text-slate-600 hover:text-white border border-[#cbd5e1] hover:border-[#F47920] transition-colors cursor-pointer">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                    </button>
-                `;
-                container.appendChild(div);
-            });
-
-            lucide.createIcons();
-        }
-
-        function copyHistoryItem(index) {
-            if (state.history[index]) {
-                copyParecer(state.history[index].text);
-            }
-        }
-
-        function clearHistory() {
-            state.history = [];
-            renderHistory();
-        }
-
-        function resetForm() {
-            state.selectedTemplateId = state.templates[0]?.id || 'conf-classe';
-            state.selectedClass = 'residencial';
-            state.extraObs = '';
-            state.includeDateTime = false;
-
-            document.getElementById('extra-obs').value = '';
-            document.getElementById('include-datetime').checked = false;
-
-            renderScenarios();
-            renderClasses();
-            updatePreview();
-            showToast('Campos resetados para nova OS!');
-        }
-
-        // ==========================================
-        // MODAL DE GERENCIAMENTO DE MODELOS
-        // ==========================================
-        function openTemplateModal() {
-            const modal = document.getElementById('template-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            resetModalForm();
-            renderModalTemplatesList();
-        }
-
-        function closeTemplateModal() {
-            const modal = document.getElementById('template-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function insertTag(tag) {
-            const textarea = document.getElementById('template-body-input');
-            const start = textarea.selectionStart;
-            const end = textarea.selectionEnd;
-            const text = textarea.value;
-            textarea.value = text.substring(0, start) + tag + text.substring(end);
-            textarea.focus();
-            textarea.selectionStart = textarea.selectionEnd = start + tag.length;
-        }
-
-        function renderModalTemplatesList() {
-            const list = document.getElementById('modal-templates-list');
-            list.innerHTML = '';
-
-            state.templates.forEach(tpl => {
-                const item = document.createElement('div');
-                item.className = 'p-3 bg-white border border-[#cbd5e1] rounded-[12px] flex items-start justify-between gap-3';
-                item.innerHTML = `
-                    <div class="min-w-0 flex-1">
-                        <p class="text-xs font-bold text-slate-800">${escapeHtml(tpl.title)}</p>
-                        <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(tpl.body)}</p>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="editTemplate('${tpl.id}')" title="Editar modelo"
-                            class="p-1.5 text-slate-500 hover:text-[#F47920] hover:bg-slate-100 rounded-lg cursor-pointer">
-                            <i data-lucide="pencil" class="w-4 h-4"></i>
-                        </button>
-                        ${state.templates.length > 1 ? `
-                        <button type="button" onclick="deleteTemplate('${tpl.id}')" title="Excluir modelo"
-                            class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg cursor-pointer">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>` : ''}
-                    </div>
-                `;
-                list.appendChild(item);
-            });
-
-            lucide.createIcons();
-        }
-
-        function editTemplate(id) {
-            const tpl = state.templates.find(t => t.id === id);
-            if (!tpl) return;
-
-            document.getElementById('edit-template-id').value = tpl.id;
-            document.getElementById('template-title-input').value = tpl.title;
-            document.getElementById('template-body-input').value = tpl.body;
-            document.getElementById('modal-form-title').textContent = 'Editando Modelo';
-            document.getElementById('cancel-edit-btn').classList.remove('hidden');
-        }
-
-        function resetModalForm() {
-            document.getElementById('edit-template-id').value = '';
-            document.getElementById('template-title-input').value = '';
-            document.getElementById('template-body-input').value = '';
-            document.getElementById('modal-form-title').textContent = 'Adicionar Novo Modelo';
-            document.getElementById('cancel-edit-btn').classList.add('hidden');
-        }
-
-        function saveTemplate() {
-            const editId = document.getElementById('edit-template-id').value;
-            const title = document.getElementById('template-title-input').value.trim();
-            const body = document.getElementById('template-body-input').value.trim();
-
-            if (!title || !body) {
-                showToast('Preencha o título e o texto do modelo.');
-                return;
-            }
-
-            if (editId) {
-                const idx = state.templates.findIndex(t => t.id === editId);
-                if (idx >= 0) {
-                    state.templates[idx] = { id: editId, title, body };
-                }
-                showToast('Modelo atualizado!');
-            } else {
-                const newId = 'tpl-' + Date.now();
-                state.templates.push({ id: newId, title, body });
-                state.selectedTemplateId = newId;
-                showToast('Novo modelo adicionado!');
-            }
-
-            localStorage.setItem('os_parecer_templates_v1', JSON.stringify(state.templates));
-            resetModalForm();
-            renderModalTemplatesList();
-            renderScenarios();
-            updatePreview();
-        }
-
-        function deleteTemplate(id) {
-            if (state.templates.length <= 1) return;
-            state.templates = state.templates.filter(t => t.id !== id);
-            if (state.selectedTemplateId === id) {
-                state.selectedTemplateId = state.templates[0].id;
-            }
-            localStorage.setItem('os_parecer_templates_v1', JSON.stringify(state.templates));
-            renderModalTemplatesList();
-            renderScenarios();
-            updatePreview();
-            showToast('Modelo removido.');
-        }
-
-        function restoreDefaultTemplates() {
-            state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
-            state.selectedTemplateId = state.templates[0].id;
-            localStorage.setItem('os_parecer_templates_v1', JSON.stringify(state.templates));
-            resetModalForm();
-            renderModalTemplatesList();
-            renderScenarios();
-            updatePreview();
-            showToast('Modelos originais restaurados!');
-        }
-
-        // ==========================================
-        // UTILITÁRIOS
-        // ==========================================
-        let toastTimeout;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            const toastMsg = document.getElementById('toast-message');
-            toastMsg.textContent = msg;
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 2600);
-        }
-
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        // Iniciar ao carregar a página
-        window.onload = initApp;
-    </script>
+    init();
+  </script>
 </body>
 </html>
