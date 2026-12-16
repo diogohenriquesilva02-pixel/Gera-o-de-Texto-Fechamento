@@ -40,7 +40,6 @@
       gap: 18px;
     }
 
-    /* Cabeçalho e Seletor de Módulos */
     header {
       background: var(--bg-card);
       border-radius: var(--radius);
@@ -92,12 +91,20 @@
       box-shadow: 0 2px 6px rgba(244, 121, 32, 0.35);
     }
 
-    /* Cards */
     .card {
       background: var(--bg-card);
       border-radius: var(--radius);
       padding: 20px 24px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+    }
+
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .card-title {
@@ -106,7 +113,6 @@
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: var(--text-main);
-      margin-bottom: 14px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -121,7 +127,16 @@
       border-radius: 2px;
     }
 
-    /* Grids e Botões */
+    .char-counter {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-white);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
     .pill-grid {
       display: flex;
       flex-wrap: wrap;
@@ -151,7 +166,6 @@
       border-color: var(--accent);
     }
 
-    /* Agentes com botão remover */
     .agent-chip {
       display: inline-flex;
       align-items: center;
@@ -193,7 +207,6 @@
       color: #fff;
     }
 
-    /* Formulários */
     .form-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -213,7 +226,7 @@
       color: var(--text-muted);
     }
 
-    input[type="text"], select, textarea {
+    input[type="text"], textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -225,7 +238,7 @@
       transition: border-color 0.2s;
     }
 
-    input[type="text"]:focus, select:focus, textarea:focus {
+    input[type="text"]:focus, textarea:focus {
       border-color: var(--accent);
     }
 
@@ -245,17 +258,13 @@
       background: var(--accent-hover);
     }
 
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
     .btn-secondary {
       background: var(--bg-white);
       color: var(--text-main);
       border: 1.5px solid var(--border-color);
       padding: 9px 14px;
       border-radius: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s;
@@ -272,10 +281,9 @@
       border-color: #1e293b;
     }
 
-    /* Resultado */
     .preview-box {
       width: 100%;
-      min-height: 150px;
+      min-height: 155px;
       padding: 14px;
       border-radius: 12px;
       border: 2px solid var(--accent);
@@ -322,7 +330,6 @@
       box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3);
     }
 
-    /* Histórico */
     .history-list {
       display: flex;
       flex-direction: column;
@@ -352,7 +359,6 @@
       display: none !important;
     }
 
-    /* Sub-painel de parâmetros dinâmicos TSEE */
     .dynamic-params {
       background: rgba(255, 255, 255, 0.65);
       border: 1.5px dashed var(--accent);
@@ -390,17 +396,23 @@
     <!-- ================= MÓDULO 1: CAMPO ================= -->
     <div id="module-campo">
       <div class="card" style="margin-bottom: 18px;">
-        <div class="card-title">1. Tipo de Parecer em Campo</div>
+        <div class="card-header-flex">
+          <div class="card-title">1. Tipo de Parecer em Campo</div>
+        </div>
         <div class="pill-grid" id="campo-scenarios"></div>
       </div>
 
       <div class="card" style="margin-bottom: 18px;" id="campo-class-card">
-        <div class="card-title">2. Classificação Confirmada do Imóvel</div>
+        <div class="card-header-flex">
+          <div class="card-title">2. Classificação Confirmada do Imóvel</div>
+        </div>
         <div class="pill-grid" id="campo-classes"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">3. Agente de Campo e Matrícula</div>
+        <div class="card-header-flex">
+          <div class="card-title">3. Agente de Campo e Matrícula</div>
+        </div>
         <div class="pill-grid" id="agent-list"></div>
 
         <div class="form-row" style="align-items: end; margin-top: 16px;">
@@ -422,13 +434,14 @@
     <!-- ================= MÓDULO 2: TARIFA SOCIAL (734) ================= -->
     <div id="module-tsee" class="hidden">
       <div class="card">
-        <div class="card-title">1. Motivo / Resultado da Análise 734 (TSEE)</div>
+        <div class="card-header-flex">
+          <div class="card-title">1. Motivo / Resultado da Análise 734 (TSEE)</div>
+        </div>
         <div class="search-box">
           <input type="text" id="tsee-search" placeholder="Filtrar motivo (ex: CadÚnico, BPC, Duplicidade, CNPJ, Transferência...)" oninput="filterTseeScenarios()" />
         </div>
         <div class="pill-grid" id="tsee-scenarios"></div>
 
-        <!-- Campos dinâmicos específicos de cada parecer TSEE -->
         <div id="tsee-dynamic-box" class="dynamic-params hidden">
           <div class="dynamic-params-title">Parâmetros Específicos deste Parecer</div>
           <div id="tsee-dynamic-fields"></div>
@@ -438,7 +451,11 @@
 
     <!-- ================= ÁREA COMUM: RESULTADO E CÓPIA ================= -->
     <div class="card">
-      <div class="card-title">Texto Final Pronto para o Sistema</div>
+      <div class="card-header-flex">
+        <div class="card-title">Texto Final Pronto para o Sistema</div>
+        <div class="char-counter" id="char-counter">0 caracteres</div>
+      </div>
+
       <div class="form-group" style="margin-bottom: 12px;">
         <label for="extra-obs">Observação Complementar (Opcional)</label>
         <input type="text" id="extra-obs" placeholder="Digite aqui caso precise acrescentar algum detalhe ao final do texto..." oninput="renderOutput()" />
@@ -449,6 +466,7 @@
       <div class="action-bar">
         <div class="tools-left">
           <button type="button" class="btn-secondary" id="btn-upper" onclick="toggleUppercase()">CAIXA ALTA: OFF</button>
+          <button type="button" class="btn-secondary" id="btn-noaccent" onclick="toggleNoAccents()">Sem Acentos: OFF</button>
           <button type="button" class="btn-secondary" id="btn-date" onclick="toggleDate()">Data/Hora: OFF</button>
         </div>
         <button type="button" class="btn-copy" id="btn-copy" onclick="copyResult()">
@@ -459,7 +477,10 @@
 
     <!-- ================= HISTÓRICO ================= -->
     <div class="card" id="history-card" style="display: none;">
-      <div class="card-title">Últimos Pareceres Copiados</div>
+      <div class="card-header-flex">
+        <div class="card-title">Últimos Pareceres Copiados</div>
+        <button type="button" class="btn-secondary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="clearHistory()">Limpar histórico</button>
+      </div>
       <div class="history-list" id="history-list"></div>
     </div>
   </div>
@@ -468,6 +489,7 @@
     // ================= ESTADO GLOBAL =================
     let activeModule = "campo";
     let isUppercase = false;
+    let removeAccents = false;
     let includeDate = false;
     let copyHistory = [];
 
@@ -505,46 +527,44 @@
 
     const classesImovel = ["Residencial", "Comercial", "Industrial", "Rural", "Poder Público"];
 
-    const defaultAgents = [
-      { name: "Caio Cesar", id: "20981" }
-    ];
-
+    const defaultAgents = [{ name: "Caio Cesar", id: "20981" }];
     let agents = JSON.parse(localStorage.getItem("os_agents_v1")) || defaultAgents;
     let selectedCampoScenario = "confirmacao_classe";
     let selectedClass = "Residencial";
     let currentAgent = { ...agents[0] };
 
     // ================= DADOS MÓDULO 2: TARIFA SOCIAL (734) =================
+    // Textos em formato natural (sem título no corpo) para o botão CAIXA ALTA funcionar perfeitamente
     const tseeScenarios = [
       {
         id: "fora_concessao",
         title: "Fora da Área de Concessão – Outro Estado",
         fields: [
-          { key: "municipio", label: "Município/UF informado no CadÚnico", default: "RIO BRANCO/AC" }
+          { key: "municipio", label: "Município/UF informado no CadÚnico", default: "Rio Branco/AC" }
         ],
         build: (p) =>
-          `FORA DA ÁREA DE CONCESSÃO – OUTRO ESTADO\nCONFORME A RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, ART. 177, § 5º, PARA CLASSIFICAÇÃO NAS SUBCLASSES RESIDENCIAL BAIXA RENDA, COM FUNDAMENTO NA LEI Nº 12.212/2010, O ENDEREÇO CONSTANTE NO CADASTRO ÚNICO OU NO CADASTRO DE BENEFICIÁRIOS DO BPC DEVE ESTAR LOCALIZADO NA ÁREA DE CONCESSÃO OU PERMISSÃO DA DISTRIBUIDORA.\nVERIFICAMOS QUE O MUNICÍPIO DE CADASTRAMENTO INFORMADO NO CADÚNICO É ${p.municipio.toUpperCase()}, NÃO PERTENCENTE À ÁREA DE CONCESSÃO DESTA DISTRIBUIDORA. DESSA FORMA, ORIENTAMOS O CLIENTE A PROCURAR O CRAS PARA ATUALIZAR O CADASTRO FAMILIAR. APÓS A ATUALIZAÇÃO, PODERÁ SER SOLICITADA NOVA ANÁLISE PARA CONCESSÃO DO BENEFÍCIO.`
+          `Conforme a Resolução Normativa ANEEL nº 1.000/2021, art. 177, § 5º, para classificação nas subclasses residencial baixa renda, com fundamento na Lei nº 12.212/2010, o endereço constante no Cadastro Único ou no cadastro de beneficiários do BPC deve estar localizado na área de concessão ou permissão da distribuidora.\nVerificamos que o município de cadastramento informado no CadÚnico é ${p.municipio}, não pertencente à área de concessão desta distribuidora. Dessa forma, orientamos o cliente a procurar o CRAS para atualizar o cadastro familiar. Após a atualização, poderá ser solicitada nova análise para concessão do benefício.`
       },
       {
         id: "imovel_comercial",
         title: "Imóvel Comercial (Inelegível)",
         fields: [],
         build: () =>
-          `IMÓVEL COMERCIAL\nCONFORME O ART. 176 DA RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, A TARIFA SOCIAL DE ENERGIA ELÉTRICA É APLICÁVEL APENAS ÀS UNIDADES CONSUMIDORAS CLASSIFICADAS NA CLASSE RESIDENCIAL, DESTINADAS A FINS DE MORADIA.\nVERIFICAMOS QUE ESTA UNIDADE CONSUMIDORA ESTÁ CLASSIFICADA NA CLASSE COMERCIAL, NÃO SENDO ELEGÍVEL PARA A CONCESSÃO DO BENEFÍCIO DA TARIFA SOCIAL. CASO O IMÓVEL PASSE A SER UTILIZADO PARA FINS DE MORADIA, O CLIENTE DEVERÁ SOLICITAR A RECLASSIFICAÇÃO DA UNIDADE CONSUMIDORA PARA A CLASSE RESIDENCIAL, OBSERVADOS OS CRITÉRIOS ESTABELECIDOS NA REGULAMENTAÇÃO VIGENTE.`
+          `Conforme o art. 176 da Resolução Normativa ANEEL nº 1.000/2021, a Tarifa Social de Energia Elétrica é aplicável apenas às unidades consumidoras classificadas na classe residencial, destinadas a fins de moradia.\nVerificamos que esta unidade consumidora está classificada na classe comercial, não sendo elegível para a concessão do benefício da Tarifa Social. Caso o imóvel passe a ser utilizado para fins de moradia, o cliente deverá solicitar a reclassificação da unidade consumidora para a classe residencial, observados os critérios estabelecidos na regulamentação vigente.`
       },
       {
         id: "nenhum_registro",
         title: "Nenhum Registro Localizado no CadÚnico",
         fields: [],
         build: () =>
-          `NENHUM REGISTRO LOCALIZADO NO CADÚNICO\nO CADÚNICO INFORMA: "NENHUM REGISTRO ENCONTRADO"\nORIENTAR O CLIENTE A PROCURAR O CRAS PARA ATUALIZAÇÃO DOS DADOS CADASTRAIS.`
+          `O CadÚnico informa: "Nenhum registro encontrado".\nOrientar o cliente a procurar o CRAS para atualização dos dados cadastrais.`
       },
       {
         id: "cadastro_excluido",
         title: "Cadastro Excluído no CadÚnico",
         fields: [],
         build: () =>
-          `CADASTRO EXCLUÍDO\nO CADÚNICO INFORMA SITUAÇÃO CADASTRAL "EXCLUÍDO".\nORIENTAR O CLIENTE A PROCURAR O CRAS PARA REGULARIZAÇÃO DO CADASTRO.`
+          `O CadÚnico informa situação cadastral "Excluído".\nOrientar o cliente a procurar o CRAS para regularização do cadastro.`
       },
       {
         id: "beneficio_concedido",
@@ -553,12 +573,12 @@
           {
             key: "tsee",
             label: "Tarifa Social (Código Familiar)",
-            text: `CADASTRO COM BENEFÍCIO CONCEDIDO - TARIFA SOCIAL\nBENEFÍCIO CADASTRADO COM CÓDIGO FAMILIAR, CONFORME INFORMAÇÕES DISPONIBILIZADAS PELO SISTEMA DATAPREV.`
+            text: `Benefício cadastrado com Código Familiar, conforme informações disponibilizadas pelo sistema Dataprev.`
           },
           {
             key: "bpc",
             label: "BPC (Código Familiar + BPC)",
-            text: `CADASTRO COM BENEFÍCIO CONCEDIDO - BPC\nBENEFÍCIO CADASTRADO COM CÓDIGO FAMILIAR E BPC, CONFORME INFORMAÇÕES DISPONIBILIZADAS PELO SISTEMA DATAPREV E PELOS DADOS FORNECIDOS PELA ANEEL.`
+            text: `Benefício cadastrado com Código Familiar e BPC, conforme informações disponibilizadas pelo sistema Dataprev e pelos dados fornecidos pela ANEEL.`
           }
         ],
         build: (p, sub) => sub.text
@@ -568,7 +588,7 @@
         title: "Atualização Cadastral do Benefício (Dataprev)",
         fields: [],
         build: () =>
-          `ATUALIZAÇÃO CADASTRAL DO BENEFÍCIO\nCADASTRO ATUALIZADO CONFORME INFORMAÇÕES DISPONIBILIZADAS PELO SISTEMA DATAPREV.`
+          `Cadastro atualizado conforme informações disponibilizadas pelo sistema Dataprev.`
       },
       {
         id: "desconto_social_renda",
@@ -577,12 +597,12 @@
           {
             key: "indeferido_meio_sm",
             label: "Indeferido (Renda > ½ SM)",
-            text: `RENDA PER CAPITA SUPERIOR A MEIO SALÁRIO-MÍNIMO\nO CADÚNICO INFORMA RENDA PER CAPITA SUPERIOR A MEIO SALÁRIO-MÍNIMO.\nANÁLISE FUNDAMENTADA NO ART. 177, INCISO I, ALÍNEA "A", DA RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, COM FUNDAMENTO NA LEI Nº 12.212/2010.\nORIENTAR O CLIENTE A ATUALIZAR O CADASTRO JUNTO AO CRAS E APRESENTAR O COMPROVANTE DE VALIDAÇÃO CADASTRAL. NOS CASOS DE BPC, APRESENTAR TAMBÉM A CARTA DE CONCESSÃO DO INSS OU O CARTÃO DE BENEFICIÁRIO DO BPC.`
+            text: `O CadÚnico informa renda per capita superior a meio salário-mínimo.\nAnálise fundamentada no art. 177, inciso I, alínea "a", da Resolução Normativa ANEEL nº 1.000/2021, com fundamento na Lei nº 12.212/2010.\nOrientar o cliente a atualizar o cadastro junto ao CRAS e apresentar o comprovante de validação cadastral. Nos casos de BPC, apresentar também a carta de concessão do INSS ou o cartão de beneficiário do BPC.`
           },
           {
             key: "concedido_desconto_social",
             label: "Concedido Desconto Social (> ½ SM e ≤ 1 SM)",
-            text: `DESCONTO SOCIAL / RENDA PER CAPITA SUPERIOR A MEIO SALÁRIO-MÍNIMO\nFOI CONCEDIDO O BENEFÍCIO DESCONTO SOCIAL, EM RAZÃO DA RENDA PER CAPITA SER SUPERIOR A MEIO SALÁRIO-MÍNIMO E IGUAL OU INFERIOR A UM SALÁRIO-MÍNIMO.`
+            text: `Foi concedido o benefício Desconto Social, em razão da renda per capita ser superior a meio salário-mínimo e igual ou inferior a um salário-mínimo.`
           }
         ],
         build: (p, sub) => sub.text
@@ -592,7 +612,7 @@
         title: "Cadastro de Benefício Automático (TI / Ajuri)",
         fields: [],
         build: () =>
-          `CADASTRO DE BENEFÍCIO AUTOMÁTICO (TI)\nA UNIDADE CONSUMIDORA JÁ CONSTA COMO BENEFICIÁRIA DA TARIFA SOCIAL DE ENERGIA ELÉTRICA (TSEE). O BENEFÍCIO FOI VALIDADO AUTOMATICAMENTE POR MEIO DO CRUZAMENTO DAS BASES DE DADOS DO GOVERNO FEDERAL (CECAD E/OU SUASWEB BPC) COM O SISTEMA AJURI.`
+          `A unidade consumidora já consta como beneficiária da Tarifa Social de Energia Elétrica (TSEE). O benefício foi validado automaticamente por meio do cruzamento das bases de dados do Governo Federal (CECAD e/ou SUASWeb BPC) com o sistema Ajuri.`
       },
       {
         id: "cadastro_desatualizado",
@@ -601,7 +621,7 @@
           { key: "data_limite", label: "Data Limite para Atualização do Cadastro", default: "04/01/2026" }
         ],
         build: (p) =>
-          `CADASTRO DESATUALIZADO NO CADÚNICO\nO SISTEMA DATAPREV INFORMA QUE O CADASTRO ENCONTRA-SE DESATUALIZADO.\nCONFORME O ART. 177, § 2º, DA RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, A ÚLTIMA ATUALIZAÇÃO CADASTRAL NO CADÚNICO DEVE TER SIDO REALIZADA HÁ, NO MÁXIMO, DOIS ANOS, CONDIÇÃO VERIFICADA NO MOMENTO DA CONCESSÃO DO BENEFÍCIO.\nDATA LIMITE PARA ATUALIZAÇÃO DO CADASTRO: ${p.data_limite}.\nORIENTAR O CLIENTE A ATUALIZAR O CADASTRO ÚNICO JUNTO AO CRAS.`
+          `O sistema Dataprev informa que o cadastro encontra-se desatualizado.\nConforme o art. 177, § 2º, da Resolução Normativa ANEEL nº 1.000/2021, a última atualização cadastral no CadÚnico deve ter sido realizada há, no máximo, dois anos, condição verificada no momento da concessão do benefício.\nData limite para atualização do cadastro: ${p.data_limite}.\nOrientar o cliente a atualizar o Cadastro Único junto ao CRAS.`
       },
       {
         id: "beneficio_outra_uc",
@@ -610,7 +630,7 @@
           { key: "uc_ativa", label: "UC onde o benefício já está concedido", default: "2.156.467-1" }
         ],
         build: (p) =>
-          `BENEFÍCIO JÁ CADASTRADO EM OUTRA UNIDADE CONSUMIDORA\nCONFORME O ART. 177, § 3º, DA RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, CADA FAMÍLIA TEM DIREITO AO BENEFÍCIO DA TARIFA SOCIAL EM APENAS UMA UNIDADE CONSUMIDORA.\nVERIFICAMOS QUE O BENEFÍCIO VINCULADO A ESTE CÓDIGO FAMILIAR JÁ ESTÁ CONCEDIDO PARA A UNIDADE CONSUMIDORA ${p.uc_ativa}.\nCASO O CLIENTE DESEJE QUE O BENEFÍCIO SEJA APLICADO NESTA UNIDADE CONSUMIDORA, DEVERÁ SER SOLICITADA NOVA ORDEM DE SERVIÇO PARA TRANSFERÊNCIA DO BENEFÍCIO.`
+          `Conforme o art. 177, § 3º, da Resolução Normativa ANEEL nº 1.000/2021, cada família tem direito ao benefício da Tarifa Social em apenas uma unidade consumidora.\nVerificamos que o benefício vinculado a este Código Familiar já está concedido para a unidade consumidora ${p.uc_ativa}.\nCaso o cliente deseje que o benefício seja aplicado nesta unidade consumidora, deverá ser solicitada nova ordem de serviço para transferência do benefício.`
       },
       {
         id: "ja_beneficiario_atualizacao",
@@ -619,12 +639,12 @@
           {
             key: "ja_tsee",
             label: "Tarifa Social",
-            text: `ATUALIZAÇÃO CADASTRAL - TARIFA SOCIAL\nO CLIENTE JÁ É BENEFICIÁRIO DA TARIFA SOCIAL NESTA UNIDADE CONSUMIDORA. FOI REALIZADA APENAS A ATUALIZAÇÃO CADASTRAL.`
+            text: `O cliente já é beneficiário da Tarifa Social nesta unidade consumidora. Foi realizada apenas a atualização cadastral.`
           },
           {
             key: "ja_desconto",
             label: "Desconto Social",
-            text: `ATUALIZAÇÃO CADASTRAL - DESCONTO SOCIAL\nO CLIENTE JÁ É BENEFICIÁRIO DO DESCONTO SOCIAL NESTA UNIDADE CONSUMIDORA. FOI REALIZADA APENAS A ATUALIZAÇÃO CADASTRAL.`
+            text: `O cliente já é beneficiário do Desconto Social nesta unidade consumidora. Foi realizada apenas a atualização cadastral.`
           }
         ],
         build: (p, sub) => sub.text
@@ -637,7 +657,7 @@
           { key: "os_registro", label: "Número da Ordem de Serviço (OS)", default: "00000000" }
         ],
         build: (p) =>
-          `DUPLICIDADE DE BENEFÍCIO NO SISTEMA\nDURANTE A ANÁLISE, FOI IDENTIFICADA DUPLICIDADE NA VINCULAÇÃO DO BENEFÍCIO DA TARIFA SOCIAL DE ENERGIA ELÉTRICA PARA O MESMO GRUPO FAMILIAR.\nEM CONFORMIDADE COM O ART. 177, § 3º, DA RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, QUE ESTABELECE QUE CADA FAMÍLIA TEM DIREITO AO BENEFÍCIO EM APENAS UMA UNIDADE CONSUMIDORA, FOI REALIZADA A REGULARIZAÇÃO CADASTRAL.\nO BENEFÍCIO FOI ATUALIZADO PARA A UNIDADE CONSUMIDORA ${p.uc_mantida}, CONFORME REGISTRADO NA ORDEM DE SERVIÇO ${p.os_registro}.`
+          `Durante a análise, foi identificada duplicidade na vinculação do benefício da Tarifa Social de Energia Elétrica para o mesmo grupo familiar.\nEm conformidade com o art. 177, § 3º, da Resolução Normativa ANEEL nº 1.000/2021, que estabelece que cada família tem direito ao benefício em apenas uma unidade consumidora, foi realizada a regularização cadastral.\nO benefício foi atualizado para a unidade consumidora ${p.uc_mantida}, conforme registrado na ordem de serviço ${p.os_registro}.`
       },
       {
         id: "transferencia_beneficio",
@@ -647,28 +667,28 @@
           { key: "uc_destino", label: "UC de Destino (Atual)", default: "2.457.907-6" }
         ],
         build: (p) =>
-          `TRANSFERÊNCIA DE BENEFÍCIO\nO BENEFÍCIO DA TARIFA SOCIAL FOI TRANSFERIDO DA UNIDADE CONSUMIDORA ${p.uc_origem} PARA A UNIDADE CONSUMIDORA ${p.uc_destino}.`
+          `O benefício da Tarifa Social foi transferido da unidade consumidora ${p.uc_origem} para a unidade consumidora ${p.uc_destino}.`
       },
       {
         id: "nis_invalido",
         title: "Código Familiar / NIS Inválido",
         fields: [],
         build: () =>
-          `CÓDIGO FAMILIAR/NIS INVÁLIDO\nDURANTE A ANÁLISE, VERIFICAMOS QUE O CÓDIGO FAMILIAR/NIS INFORMADO É INVÁLIDO OU NÃO FOI LOCALIZADO NA BASE DE DADOS DO CADÚNICO. DESSA FORMA, NÃO FOI POSSÍVEL VALIDAR OS REQUISITOS PARA CONCESSÃO DO BENEFÍCIO DA TARIFA SOCIAL DE ENERGIA ELÉTRICA.\nORIENTAMOS O CLIENTE A VERIFICAR A NUMERAÇÃO INFORMADA E, CASO NECESSÁRIO, PROCURAR O CRAS PARA CONFIRMAR OU ATUALIZAR OS DADOS CADASTRAIS. APÓS A REGULARIZAÇÃO, PODERÁ SER SOLICITADA NOVA ANÁLISE DO BENEFÍCIO.`
+          `Durante a análise, verificamos que o Código Familiar/NIS informado é inválido ou não foi localizado na base de dados do CadÚnico. Dessa forma, não foi possível validar os requisitos para concessão do benefício da Tarifa Social de Energia Elétrica.\nOrientamos o cliente a verificar a numeração informada e, caso necessário, procurar o CRAS para confirmar ou atualizar os dados cadastrais. Após a regularização, poderá ser solicitada nova análise do benefício.`
       },
       {
         id: "exclusao_pedido_cliente",
         title: "Exclusão do Benefício a Pedido do Cliente",
         fields: [],
         build: () =>
-          `EXCLUSÃO DO BENEFÍCIO A PEDIDO DO CLIENTE\nCONFORME SOLICITAÇÃO DO CLIENTE, FOI REALIZADO O CANCELAMENTO DO BENEFÍCIO DA TARIFA SOCIAL DE ENERGIA ELÉTRICA DESTA UNIDADE CONSUMIDORA.`
+          `Conforme solicitação do cliente, foi realizado o cancelamento do benefício da Tarifa Social de Energia Elétrica desta unidade consumidora.`
       },
       {
         id: "titularidade_pj",
         title: "Titularidade em Nome de Pessoa Jurídica (CNPJ)",
         fields: [],
         build: () =>
-          `TITULARIDADE DA UNIDADE CONSUMIDORA EM NOME DE PESSOA JURÍDICA\nESCLARECEMOS QUE A UNIDADE CONSUMIDORA ESTÁ CADASTRADA EM NOME DE PESSOA JURÍDICA (CNPJ). CONFORME A RESOLUÇÃO NORMATIVA ANEEL Nº 1.000/2021, A TARIFA SOCIAL DE ENERGIA ELÉTRICA (TSEE) POSSUI CRITÉRIOS ESPECÍFICOS DE ELEGIBILIDADE E NÃO PODE SER VINCULADA A UMA UNIDADE CUJO TITULAR SEJA PESSOA JURÍDICA.\nORIENTAMOS QUE, CASO O IMÓVEL SEJA DE USO RESIDENCIAL E O RESPONSÁVEL ATENDA AOS CRITÉRIOS PARA RECEBIMENTO DO BENEFÍCIO, SEJA SOLICITADA A ALTERAÇÃO DA TITULARIDADE DA UNIDADE CONSUMIDORA PARA PESSOA FÍSICA, MEDIANTE APRESENTAÇÃO DA DOCUMENTAÇÃO NECESSÁRIA.\nAPÓS A REGULARIZAÇÃO DA TITULARIDADE, O BENEFÍCIO PODERÁ SER ANALISADO CONFORME OS CRITÉRIOS VIGENTES.`
+          `Esclarecemos que a unidade consumidora está cadastrada em nome de pessoa jurídica (CNPJ). Conforme a Resolução Normativa ANEEL nº 1.000/2021, a Tarifa Social de Energia Elétrica (TSEE) possui critérios específicos de elegibilidade e não pode ser vinculada a uma unidade cujo titular seja pessoa jurídica.\nOrientamos que, caso o imóvel seja de uso residencial e o responsável atenda aos critérios para recebimento do benefício, seja solicitada a alteração da titularidade da unidade consumidora para pessoa física, mediante apresentação da documentação necessária.\nApós a regularização da titularidade, o benefício poderá ser analisado conforme os critérios vigentes.`
       }
     ];
 
@@ -678,7 +698,6 @@
 
     // ================= INICIALIZAÇÃO =================
     function init() {
-      // Inicializa valores padrão dos parâmetros TSEE
       tseeScenarios.forEach(s => {
         if (s.fields) {
           s.fields.forEach(f => {
@@ -791,9 +810,7 @@
     function removeAgent(idx) {
       agents.splice(idx, 1);
       localStorage.setItem("os_agents_v1", JSON.stringify(agents));
-      if (agents.length > 0) {
-        selectAgent(0);
-      }
+      if (agents.length > 0) selectAgent(0);
     }
 
     // ================= RENDERIZAÇÃO MÓDULO 2 (TARIFA SOCIAL) =================
@@ -878,6 +895,15 @@
     }
 
     // ================= GERAÇÃO DO TEXTO FINAL =================
+    function stripAccents(str) {
+      return str
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/º/g, "o.")
+        .replace(/ª/g, "a.")
+        .replace(/§/g, "Par.");
+    }
+
     function renderOutput() {
       let text = "";
 
@@ -902,7 +928,7 @@
 
       const obs = document.getElementById("extra-obs").value.trim();
       if (obs) {
-        text += `\nOBS: ${obs}`;
+        text += `\nObs.: ${obs}`;
       }
 
       if (includeDate) {
@@ -911,11 +937,16 @@
         text += `\n[Registrado em ${dt}]`;
       }
 
+      if (removeAccents) {
+        text = stripAccents(text);
+      }
+
       if (isUppercase) {
         text = text.toUpperCase();
       }
 
       document.getElementById("output-text").value = text;
+      document.getElementById("char-counter").textContent = `${text.length} caracteres`;
     }
 
     function toggleUppercase() {
@@ -923,6 +954,14 @@
       const btn = document.getElementById("btn-upper");
       btn.textContent = `CAIXA ALTA: ${isUppercase ? "ON" : "OFF"}`;
       btn.classList.toggle("active-toggle", isUppercase);
+      renderOutput();
+    }
+
+    function toggleNoAccents() {
+      removeAccents = !removeAccents;
+      const btn = document.getElementById("btn-noaccent");
+      btn.textContent = `Sem Acentos: ${removeAccents ? "ON" : "OFF"}`;
+      btn.classList.toggle("active-toggle", removeAccents);
       renderOutput();
     }
 
@@ -970,6 +1009,12 @@
         `
         )
         .join("");
+    }
+
+    function clearHistory() {
+      copyHistory = [];
+      document.getElementById("history-card").style.display = "none";
+      document.getElementById("history-list").innerHTML = "";
     }
 
     function copyHistoryItem(idx) {
