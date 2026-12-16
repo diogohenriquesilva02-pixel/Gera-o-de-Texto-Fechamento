@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador Rápido de Pareceres - Fechamento de OS</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons via CDN para ícones limpos e modernos -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Century Gothic"', 'CenturyGothic', 'AppleGothic', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            orange: '#F47920',
+                            orangeHover: '#d96512',
+                            orangeLight: '#FFF3EB',
+                            slateBg: '#E2E8F0',
+                            slateBorder: '#cbd5e1',
+                        }
+                    },
+                    borderRadius: {
+                        'card': '16px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ajustes finos para garantir Century Gothic e barras de rolagem discretas */
+        body {
+            font-family: 'Century Gothic', CenturyGothic, AppleGothic, system-ui, -apple-system, sans-serif;
+            background-color: #E2E8F0;
+            color: #1e293b;
+        }
+        .card-container {
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+        }
+        /* Animação suave de entrada para toasts e itens */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+            animation: fadeInScale 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#F47920] selection:text-white">
+
+    <!-- Cabeçalho Superior -->
+    <header class="bg-white border-b border-[#cbd5e1] sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-[12px] bg-[#F47920] flex items-center justify-center text-white shadow-sm">
+                    <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight leading-tight">
+                        Fechamento Rápido de OS
+                    </h1>
+                    <p class="text-xs text-slate-500">Gerador padronizado de pareceres técnicos de campo</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openTemplateModal()" class="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-[#cbd5e1] rounded-[12px] transition-colors cursor-pointer">
+                    <i data-lucide="sliders" class="w-4 h-4 text-[#F47920]"></i>
+                    <span>Gerenciar Modelos</span>
+                </button>
+                <button onclick="resetForm()" title="Resetar para o padrão inicial" class="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#cbd5e1] rounded-[12px] transition-colors cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4 text-slate-500"></i>
+                    <span>Limpar / Resetar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-grow">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- COLUNA ESQUERDA: Controles de Seleção Rápida (7 colunas no desktop) -->
+            <div class="lg:col-span-7 space-y-5">
+
+                <!-- 1. Cenário / Tipo de Parecer -->
+                <section class="card-container p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-[#FFF3EB] text-[#F47920] inline-flex items-center justify-center text-xs font-bold">1</span>
+                            Cenário / Motivo da Visita
+                        </label>
+                        <button onclick="openTemplateModal()" class="text-xs font-semibold text-[#F47920] hover:underline flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Novo / Editar
+                        </button>
+                    </div>
+                    <div id="scenario-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </section>
+
+                <!-- 2. Classe do Imóvel -->
+                <section id="class-section" class="card-container p-5 transition-opacity duration-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-[#FFF3EB] text-[#F47920] inline-flex items-center justify-center text-xs font-bold">2</span>
+                            Classe do Imóvel Confirmada
+                        </label>
+                        <span id="class-hint" class="text-[11px] text-slate-400">Clique para selecionar</span>
+                    </div>
+                    <div id="class-buttons" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </section>
+
+                <!-- 3. Dados do Agente de Campo -->
+                <section class="card-container p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-[#FFF3EB] text-[#F47920] inline-flex items-center justify-center text-xs font-bold">3</span>
+                            Identificação do Agente de Campo
+                        </label>
+                        <span class="text-[11px] text-slate-400">Salvo automaticamente</span>
+                    </div>
+
+                    <!-- Atalhos Rápidos de Agentes -->
+                    <div class="mb-3.5">
+                        <p class="text-xs text-slate-500 mb-2">Agentes frequentes (clique para preencher):</p>
+                        <div id="agent-chips" class="flex flex-wrap gap-2">
+                            <!-- Renderizado via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Inputs de Nome e Matrícula + Botão Salvar -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                        <div class="sm:col-span-6">
+                            <label for="agent-name" class="block text-xs font-semibold text-slate-700 mb-1">Nome do Agente</label>
+                            <div class="relative">
+                                <input type="text" id="agent-name" placeholder="Ex: Caio Cesar"
+                                    class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-[#cbd5e1] rounded-[12px] focus:outline-none focus:bg-white focus:border-[#F47920] focus:ring-2 focus:ring-[#F47920]/20 transition-all">
+                            </div>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label for="agent-id" class="block text-xs font-semibold text-slate-700 mb-1">Matrícula</label>
+                            <input type="text" id="agent-id" placeholder="Ex: 20981"
+                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-[#cbd5e1] rounded-[12px] focus:outline-none focus:bg-white focus:border-[#F47920] focus:ring-2 focus:ring-[#F47920]/20 transition-all">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <button onclick="saveCurrentAgent()" type="button"
+                                class="w-full py-2.5 px-3 text-xs font-bold text-[#F47920] bg-[#FFF3EB] hover:bg-[#F47920] hover:text-white border border-[#F47920]/40 rounded-[12px] transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                <span>Salvar Agente</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Complementos e Opções Extras -->
+                <section class="card-container p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-[#FFF3EB] text-[#F47920] inline-flex items-center justify-center text-xs font-bold">4</span>
+                            Complementos Opcionais
+                        </label>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <div>
+                            <label for="extra-obs" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Observação Extra / Detalhe Técnico <span class="text-slate-400 font-normal">(opcional — só aparece se preenchido)</span>
+                            </label>
+                            <input type="text" id="extra-obs" placeholder="Ex: Medidor nº 849201 verificado e lacrado, sem irregularidades"
+                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-[#cbd5e1] rounded-[12px] focus:outline-none focus:bg-white focus:border-[#F47920] focus:ring-2 focus:ring-[#F47920]/20 transition-all">
+                        </div>
+
+                        <div class="pt-1 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none py-1">
+                                <input type="checkbox" id="include-datetime" class="sr-only peer">
+                                <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-[#F47920]"></div>
+                                <span class="text-xs sm:text-sm font-medium text-slate-700">Incluir Data e Hora atual no parecer</span>
+                            </label>
+                            <span id="datetime-preview-badge" class="text-xs text-slate-400 hidden"></span>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- COLUNA DIREITA: Pré-visualização em Tempo Real, Ação Principal e Histórico (5 colunas no desktop) -->
+            <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+
+                <!-- Card de Resultado Final -->
+                <section class="card-container p-5 sm:p-6 border-2 border-[#F47920]/40 relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#F47920] animate-pulse"></span>
+                            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-800">Parecer Gerado</h2>
+                        </div>
+
+                        <!-- Toggle Caixa Alta / Normal -->
+                        <div class="inline-flex rounded-[10px] bg-slate-100 p-1 border border-[#cbd5e1]">
+                            <button type="button" id="btn-case-normal" onclick="setUppercase(false)"
+                                class="px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer bg-white text-[#F47920] shadow-sm">
+                                Normal
+                            </button>
+                            <button type="button" id="btn-case-upper" onclick="setUppercase(true)"
+                                class="px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                                CAIXA ALTA
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Caixa de Texto Final -->
+                    <div class="relative">
+                        <textarea id="final-output" rows="6" readonly
+                            class="w-full p-4 text-base leading-relaxed text-slate-800 bg-slate-50 border border-[#cbd5e1] rounded-[14px] focus:outline-none focus:border-[#F47920] resize-none font-medium"></textarea>
+                        <div class="flex justify-between items-center mt-1.5 px-1 text-[11px] text-slate-400">
+                            <span>Pronto para colar no sistema</span>
+                            <span id="char-count">0 caracteres</span>
+                        </div>
+                    </div>
+
+                    <!-- Botão Principal de Cópia -->
+                    <div class="mt-4">
+                        <button id="copy-btn" onclick="copyParecer()" type="button"
+                            class="w-full py-4 px-6 bg-[#F47920] hover:bg-[#d96512] active:scale-[0.99] text-white font-bold text-base sm:text-lg rounded-[14px] shadow-md shadow-[#F47920]/25 transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                            <i data-lucide="copy" id="copy-icon" class="w-5 h-5"></i>
+                            <span id="copy-btn-text">Copiar Parecer</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Histórico Recente da Sessão -->
+                <section class="card-container p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <i data-lucide="history" class="w-4 h-4 text-[#F47920]"></i>
+                            Últimos Pareceres Copiados (Sessão)
+                        </h3>
+                        <button onclick="clearHistory()" id="clear-history-btn" class="text-[11px] text-slate-400 hover:text-red-500 hidden cursor-pointer">
+                            Limpar
+                        </button>
+                    </div>
+
+                    <div id="history-list" class="space-y-2.5">
+                        <div class="text-center py-6 px-3 bg-slate-50 rounded-[12px] border border-dashed border-[#cbd5e1]">
+                            <p class="text-xs text-slate-400">Nenhum parecer copiado ainda nesta sessão.</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Clique em "Copiar Parecer" para registrar aqui.</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Rodapé Discreto -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 text-center sm:flex sm:items-center sm:justify-between text-xs text-slate-500">
+        <p>Ferramenta de produtividade operacional para encerramento de Ordens de Serviço.</p>
+        <p class="mt-1 sm:mt-0">Atalho rápido: <kbd class="px-1.5 py-0.5 bg-white border border-[#cbd5e1] rounded text-[11px] font-semibold">Ctrl + Enter</kbd> para copiar</p>
+    </footer>
+
+    <!-- Modal de Gerenciamento de Modelos / Cenários -->
+    <div id="template-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[16px] border border-[#cbd5e1] shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col animate-fade-in">
+            <div class="px-6 py-4 border-b border-[#cbd5e1] flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-5 h-5 text-[#F47920]"></i>
+                    <h3 class="text-base font-bold text-slate-800">Gerenciar Modelos de Parecer</h3>
+                </div>
+                <button onclick="closeTemplateModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5 flex-grow">
+                <!-- Formulário para Adicionar/Editar Modelo -->
+                <div class="bg-slate-50 p-4 rounded-[14px] border border-[#cbd5e1] space-y-3">
+                    <h4 id="modal-form-title" class="text-xs font-bold uppercase tracking-wider text-[#F47920]">Adicionar Novo Modelo</h4>
+                    <input type="hidden" id="edit-template-id">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nome do Botão / Cenário</label>
+                        <input type="text" id="template-title-input" placeholder="Ex: Troca de Medidor Realizada"
+                            class="w-full px-3 py-2 text-sm bg-white border border-[#cbd5e1] rounded-[10px] focus:outline-none focus:border-[#F47920]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Texto Base do Parecer</label>
+                        <textarea id="template-body-input" rows="3" placeholder="Ex: Em visita realizada em campo, foi efetuada a substituição do medidor no imóvel {classe}. Visita realizada pelo agente {agente}, matrícula {matricula}."
+                            class="w-full px-3 py-2 text-sm bg-white border border-[#cbd5e1] rounded-[10px] focus:outline-none focus:border-[#F47920]"></textarea>
+                        <div class="flex flex-wrap gap-1.5 mt-1.5">
+                            <span class="text-[11px] text-slate-500">Variáveis automáticas (clique para inserir):</span>
+                            <button type="button" onclick="insertTag('{classe}')" class="px-2 py-0.5 text-[11px] font-semibold bg-white border border-[#cbd5e1] rounded hover:border-[#F47920] text-slate-700 cursor-pointer">{classe}</button>
+                            <button type="button" onclick="insertTag('{agente}')" class="px-2 py-0.5 text-[11px] font-semibold bg-white border border-[#cbd5e1] rounded hover:border-[#F47920] text-slate-700 cursor-pointer">{agente}</button>
+                            <button type="button" onclick="insertTag('{matricula}')" class="px-2 py-0.5 text-[11px] font-semibold bg-white border border-[#cbd5e1] rounded hover:border-[#F47920] text-slate-700 cursor-pointer">{matricula}</button>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button type="button" id="cancel-edit-btn" onclick="resetModalForm()" class="hidden px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-[10px] cursor-pointer">
+                            Cancelar Edição
+                        </button>
+                        <button type="button" onclick="saveTemplate()" class="px-4 py-2 text-xs font-bold text-white bg-[#F47920] hover:bg-[#d96512] rounded-[10px] shadow-xs cursor-pointer">
+                            Salvar Modelo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de Modelos Existentes -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Modelos Cadastrados</h4>
+                    <div id="modal-templates-list" class="space-y-2">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-[#cbd5e1] rounded-b-[16px] flex justify-between items-center">
+                <button type="button" onclick="restoreDefaultTemplates()" class="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer">
+                    Restaurar modelos originais
+                </button>
+                <button type="button" onclick="closeTemplateModal()" class="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-[#cbd5e1] hover:bg-slate-100 rounded-[10px] cursor-pointer">
+                    Concluir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Feedback Flutuante -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-[14px] shadow-xl border border-slate-700 animate-fade-in">
+        <span class="w-6 h-6 rounded-full bg-[#F47920] flex items-center justify-center text-white">
+            <i data-lucide="check" class="w-4 h-4"></i>
+        </span>
+        <span id="toast-message" class="text-sm font-medium">Ação realizada!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // DADOS PADRÃO E GERENCIAMENTO DE ESTADO
+        // ==========================================
+        const DEFAULT_TEMPLATES = [
+            {
+                id: 'conf-classe',
+                title: 'Confirmação de Classe',
+                body: 'Em visita realizada em campo, foi confirmado pelo agente que o imóvel é {classe}. Visita realizada pelo agente {agente}, matrícula {matricula}.'
+            },
+            {
+                id: 'imovel-fechado',
+                title: 'Imóvel Fechado / Ausente',
+                body: 'Em visita realizada em campo, o imóvel encontrava-se fechado e sem responsável no local no momento do atendimento (aparente perfil {classe}). Visita realizada pelo agente {agente}, matrícula {matricula}.'
+            },
+            {
+                id: 'ligacao-direta',
+                title: 'Ligação Direta / Irregularidade',
+                body: 'Em visita realizada em campo, foi constatada irregularidade / ligação direta no imóvel de classe {classe}, sendo executados os procedimentos técnicos cabíveis. Visita realizada pelo agente {agente}, matrícula {matricula}.'
+            },
+            {
+                id: 'cadastro-atualizado',
+                title: 'Cadastro Atualizado',
+                body: 'Em visita realizada em campo, foi realizada a vistoria e atualização cadastral do imóvel, confirmando a categoria {classe}. Visita realizada pelo agente {agente}, matrícula {matricula}.'
+            }
+        ];
+
+        const PROPERTY_CLASSES = [
+            { id: 'residencial', label: 'Residencial', icon: 'home' },
+            { id: 'comercial', label: 'Comercial', icon: 'store' },
+            { id: 'industrial', label: 'Industrial', icon: 'factory' },
+            { id: 'rural', label: 'Rural', icon: 'trees' },
+            { id: 'poder público', label: 'Poder Público', icon: 'landmark' }
+        ];
+
+        const DEFAULT_AGENTS = [
+            { name: 'Caio Cesar', id: '20981' }
+        ];
+
+        // Estado da aplicação
+        let state = {
+            templates: [],
+            selectedTemplateId: 'conf-classe',
+            selectedClass: 'residencial',
+            agentName: 'Caio Cesar',
+            agentId: '20981',
+            agents: [],
+            extraObs: '',
+            includeDateTime: false,
+            isUppercase: false,
+            history: []
+        };
+
+        // ==========================================
+        // INICIALIZAÇÃO E PERSISTÊNCIA (LOCALSTORAGE)
+        // ==========================================
+        function initApp() {
+            // Carregar modelos salvos ou usar padrão
+            const savedTemplates = localStorage.getItem('os_parecer_templates_v1');
+            state.templates = savedTemplates ? JSON.parse(savedTemplates) : JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+
+            // Carregar agentes salvos ou usar padrão (Caio Cesar)
+            const savedAgents = localStorage.getItem('os_parecer_agents_v1');
+            state.agents = savedAgents ? JSON.parse(savedAgents) : JSON.parse(JSON.stringify(DEFAULT_AGENTS));
+
+            // Garantir que Caio Cesar esteja sempre disponível se a lista ficar vazia
+            if (state.agents.length === 0) {
+                state.agents = JSON.parse(JSON.stringify(DEFAULT_AGENTS));
+            }
+
+            // Preencher inputs iniciais
+            document.getElementById('agent-name').value = state.agentName;
+            document.getElementById('agent-id').value = state.agentId;
+
+            // Listeners de entrada em tempo real
+            document.getElementById('agent-name').addEventListener('input', (e) => {
+                state.agentName = e.target.value;
+                renderAgentChips();
+                updatePreview();
+            });
+
+            document.getElementById('agent-id').addEventListener('input', (e) => {
+                state.agentId = e.target.value;
+                updatePreview();
+            });
+
+            document.getElementById('extra-obs').addEventListener('input', (e) => {
+                state.extraObs = e.target.value;
+                updatePreview();
+            });
+
+            document.getElementById('include-datetime').addEventListener('change', (e) => {
+                state.includeDateTime = e.target.checked;
+                updatePreview();
+            });
+
+            // Atalho de teclado Ctrl+Enter para copiar rapidamente
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    copyParecer();
+                }
+            });
+
+            // Renderizar componentes iniciais
+            renderScenarios();
+            renderClasses();
+            renderAgentChips();
+            updatePreview();
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // RENDERIZAÇÃO DA INTERFACE
+        // ==========================================
+        function renderScenarios() {
+            const container = document.getElementById('scenario-list');
+            container.innerHTML = '';
+
+            state.templates.forEach(tpl => {
+                const isSelected = tpl.id === state.selectedTemplateId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectScenario(tpl.id);
+                btn.className = `text-left p-3.5 rounded-[12px] border transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                    isSelected
+                        ? 'bg-[#F47920] text-white border-[#F47920] shadow-sm font-bold'
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-[#cbd5e1] font-medium'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="text-sm truncate">${escapeHtml(tpl.title)}</span>
+                    <i data-lucide="${isSelected ? 'check-circle-2' : 'circle'}" class="w-4 h-4 shrink-0 ${isSelected ? 'text-white' : 'text-slate-400'}"></i>
+                `;
+                container.appendChild(btn);
+            });
+
+            // Verifica se o modelo atual utiliza {classe} para destacar ou suavizar a seção 2
+            const currentTpl = state.templates.find(t => t.id === state.selectedTemplateId);
+            const classSection = document.getElementById('class-section');
+            const classHint = document.getElementById('class-hint');
+            if (currentTpl && !currentTpl.body.includes('{classe}')) {
+                classSection.classList.add('opacity-60');
+                classHint.textContent = 'Não utilizado neste modelo';
+            } else {
+                classSection.classList.remove('opacity-60');
+                classHint.textContent = 'Clique para selecionar';
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderClasses() {
+            const container = document.getElementById('class-buttons');
+            container.innerHTML = '';
+
+            PROPERTY_CLASSES.forEach(cls => {
+                const isSelected = cls.id === state.selectedClass;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectClass(cls.id);
+                btn.className = `flex flex-col items-center justify-center p-3 rounded-[12px] border transition-all gap-1.5 cursor-pointer ${
+                    isSelected
+                        ? 'bg-[#F47920] text-white border-[#F47920] shadow-sm font-bold scale-[1.02]'
+                        : 'bg-slate-50 hover:bg-[#FFF3EB] hover:border-[#F47920]/50 text-slate-700 border-[#cbd5e1] font-medium'
+                }`;
+
+                btn.innerHTML = `
+                    <i data-lucide="${cls.icon}" class="w-5 h-5 ${isSelected ? 'text-white' : 'text-[#F47920]'}"></i>
+                    <span class="text-xs text-center leading-tight">${cls.label}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            lucide.createIcons();
+        }
+
+        function renderAgentChips() {
+            const container = document.getElementById('agent-chips');
+            container.innerHTML = '';
+
+            state.agents.forEach((agent, index) => {
+                const isSelected =
+                    agent.name.trim().toLowerCase() === state.agentName.trim().toLowerCase() &&
+                    agent.id.trim() === state.agentId.trim();
+
+                const wrapper = document.createElement('div');
+                wrapper.className = `inline-flex items-center rounded-full border text-xs transition-all overflow-hidden ${
+                    isSelected
+                        ? 'bg-[#F47920] text-white border-[#F47920] font-bold shadow-xs'
+                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-[#cbd5e1] font-medium'
+                }`;
+
+                const selectBtn = document.createElement('button');
+                selectBtn.type = 'button';
+                selectBtn.onclick = () => selectAgent(agent.name, agent.id);
+                selectBtn.className = 'px-3 py-1.5 flex items-center gap-1.5 cursor-pointer';
+                selectBtn.innerHTML = `
+                    <i data-lucide="user-check" class="w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-[#F47920]'}"></i>
+                    <span>${escapeHtml(agent.name)}</span>
+                    <span class="opacity-80 text-[11px]">(${escapeHtml(agent.id)})</span>
+                `;
+                wrapper.appendChild(selectBtn);
+
+                // Permite excluir agentes cadastrados (exceto se for o único restante)
+                if (state.agents.length > 1) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.title = 'Remover agente salvo';
+                    delBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        removeAgent(index);
+                    };
+                    delBtn.className = `pr-2.5 pl-1 py-1.5 hover:opacity-75 cursor-pointer ${
+                        isSelected ? 'text-white' : 'text-slate-400 hover:text-red-500'
+                    }`;
+                    delBtn.innerHTML = `<i data-lucide="x" class="w-3 h-3"></i>`;
+                    wrapper.appendChild(delBtn);
+                }
+
+                container.appendChild(wrapper);
+            });
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // AÇÕES DO USUÁRIO E MONTAGEM DO TEXTO
+        // ==========================================
+        function selectScenario(id) {
+            state.selectedTemplateId = id;
+            renderScenarios();
+            updatePreview();
+        }
+
+        function selectClass(classId) {
+            state.selectedClass = classId;
+            renderClasses();
+            updatePreview();
+        }
+
+        function selectAgent(name, id) {
+            state.agentName = name;
+            state.agentId = id;
+            document.getElementById('agent-name').value = name;
+            document.getElementById('agent-id').value = id;
+            renderAgentChips();
+            updatePreview();
+        }
+
+        function saveCurrentAgent() {
+            const name = document.getElementById('agent-name').value.trim();
+            const id = document.getElementById('agent-id').value.trim();
+
+            if (!name || !id) {
+                showToast('Preencha o Nome e a Matrícula antes de salvar.');
+                return;
+            }
+
+            // Atualiza se já existir pelo nome ou matrícula, senão adiciona
+            const existingIndex = state.agents.findIndex(
+                a => a.name.toLowerCase() === name.toLowerCase() || a.id === id
+            );
+
+            if (existingIndex >= 0) {
+                state.agents[existingIndex] = { name, id };
+            } else {
+                state.agents.push({ name, id });
+            }
+
+            localStorage.setItem('os_parecer_agents_v1', JSON.stringify(state.agents));
+            renderAgentChips();
+            showToast(`Agente ${name} (${id}) salvo!`);
+        }
+
+        function removeAgent(index) {
+            state.agents.splice(index, 1);
+            localStorage.setItem('os_parecer_agents_v1', JSON.stringify(state.agents));
+            renderAgentChips();
+            showToast('Agente removido da lista.');
+        }
+
+        function setUppercase(flag) {
+            state.isUppercase = flag;
+            const btnNormal = document.getElementById('btn-case-normal');
+            const btnUpper = document.getElementById('btn-case-upper');
+
+            if (flag) {
+                btnUpper.className = 'px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer bg-white text-[#F47920] shadow-sm';
+                btnNormal.className = 'px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+            } else {
+                btnNormal.className = 'px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer bg-white text-[#F47920] shadow-sm';
+                btnUpper.className = 'px-2.5 py-1 text-xs font-bold rounded-[8px] transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+            }
+            updatePreview();
+        }
+
+        function getFormattedDateTime() {
+            const now = new Date();
+            const dia = String(now.getDate()).padStart(2, '0');
+            const mes = String(now.getMonth() + 1).padStart(2, '0');
+            const ano = now.getFullYear();
+            const hora = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            return `${dia}/${mes}/${ano} às ${hora}:${min}`;
+        }
+
+        function generateFinalText() {
+            const tpl = state.templates.find(t => t.id === state.selectedTemplateId) || state.templates[0];
+            const agenteTexto = state.agentName.trim() || '[NOME DO AGENTE]';
+            const matriculaTexto = state.agentId.trim() || '[MATRÍCULA]';
+            const classeTexto = state.selectedClass;
+
+            // Substituição das variáveis no modelo selecionado
+            let text = tpl.body
+                .replace(/\{classe\}/gi, classeTexto)
+                .replace(/\{agente\}/gi, agenteTexto)
+                .replace(/\{matricula\}/gi, matriculaTexto);
+
+            // Inserir observação extra de forma limpa, se preenchida
+            const obs = state.extraObs.trim();
+            if (obs) {
+                // Garante que o texto base termine com ponto antes de adicionar a observação
+                if (!text.endsWith('.')) text += '.';
+                const obsClean = obs.endsWith('.') ? obs : obs + '.';
+                // Capitaliza a primeira letra da observação
+                const obsFormatted = obsClean.charAt(0).toUpperCase() + obsClean.slice(1);
+                text += ` Observação: ${obsFormatted}`;
+            }
+
+            // Inserir Data e Hora atual se o toggle estiver ativo
+            const dtBadge = document.getElementById('datetime-preview-badge');
+            if (state.includeDateTime) {
+                const dtStr = getFormattedDateTime();
+                dtBadge.textContent = dtStr;
+                dtBadge.classList.remove('hidden');
+                if (!text.endsWith('.')) text += '.';
+                text += ` Registro em ${dtStr}.`;
+            } else {
+                dtBadge.classList.add('hidden');
+            }
+
+            // Aplicar Caixa Alta se selecionado
+            if (state.isUppercase) {
+                text = text.toUpperCase();
+            }
+
+            return text;
+        }
+
+        function updatePreview() {
+            const finalOutput = document.getElementById('final-output');
+            const charCount = document.getElementById('char-count');
+            const text = generateFinalText();
+
+            finalOutput.value = text;
+            charCount.textContent = `${text.length} caracteres`;
+        }
+
+        // ==========================================
+        // CÓPIA PARA ÁREA DE TRANSFERÊNCIA E HISTÓRICO
+        // ==========================================
+        function copyToClipboardFallback(text) {
+            const textarea = document.getElementById('final-output');
+            const previousValue = textarea.value;
+            textarea.value = text;
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Erro ao copiar texto:', err);
+            }
+            textarea.value = previousValue;
+            window.getSelection().removeAllRanges();
+        }
+
+        function copyParecer(customText = null) {
+            const textToCopy = customText || document.getElementById('final-output').value;
+            if (!textToCopy) return;
+
+            copyToClipboardFallback(textToCopy);
+
+            // Feedback visual no botão principal (se não for cópia vinda do histórico)
+            if (!customText) {
+                const btn = document.getElementById('copy-btn');
+                const btnText = document.getElementById('copy-btn-text');
+                const icon = document.getElementById('copy-icon');
+
+                btn.classList.remove('bg-[#F47920]', 'hover:bg-[#d96512]');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                btnText.textContent = 'Copiado!';
+                icon.setAttribute('data-lucide', 'check-circle');
+                lucide.createIcons();
+
+                setTimeout(() => {
+                    btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                    btn.classList.add('bg-[#F47920]', 'hover:bg-[#d96512]');
+                    btnText.textContent = 'Copiar Parecer';
+                    icon.setAttribute('data-lucide', 'copy');
+                    lucide.createIcons();
+                }, 1800);
+
+                addToHistory(textToCopy);
+            } else {
+                showToast('Parecer do histórico copiado!');
+            }
+        }
+
+        function addToHistory(text) {
+            // Evita duplicar exatamente o mesmo texto no topo consecutivo
+            if (state.history.length > 0 && state.history[0].text === text) {
+                state.history[0].time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                renderHistory();
+                return;
+            }
+
+            state.history.unshift({
+                text: text,
+                time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+            });
+
+            // Mantém apenas os últimos 5 itens
+            if (state.history.length > 5) {
+                state.history.pop();
+            }
+
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-list');
+            const clearBtn = document.getElementById('clear-history-btn');
+
+            if (state.history.length === 0) {
+                clearBtn.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="text-center py-6 px-3 bg-slate-50 rounded-[12px] border border-dashed border-[#cbd5e1]">
+                        <p class="text-xs text-slate-400">Nenhum parecer copiado ainda nesta sessão.</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Clique em "Copiar Parecer" para registrar aqui.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            container.innerHTML = '';
+
+            state.history.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'p-3 bg-slate-50 hover:bg-white border border-[#cbd5e1] rounded-[12px] transition-all flex items-start justify-between gap-2.5 group';
+                div.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">${item.time}</span>
+                        </div>
+                        <p class="text-xs text-slate-700 line-clamp-2 leading-relaxed">${escapeHtml(item.text)}</p>
+                    </div>
+                    <button type="button" onclick="copyHistoryItem(${idx})" title="Copiar novamente"
+                        class="shrink-0 p-2 rounded-[10px] bg-white hover:bg-[#F47920] text-slate-600 hover:text-white border border-[#cbd5e1] hover:border-[#F47920] transition-colors cursor-pointer">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+
+            lucide.createIcons();
+        }
+
+        function copyHistoryItem(index) {
+            if (state.history[index]) {
+                copyParecer(state.history[index].text);
+            }
+        }
+
+        function clearHistory() {
+            state.history = [];
+            renderHistory();
+        }
+
+        function resetForm() {
+            state.selectedTemplateId = state.templates[0]?.id || 'conf-classe';
+            state.selectedClass = 'residencial';
+            state.extraObs = '';
+            state.includeDateTime = false;
+
+            document.getElementById('extra-obs').value = '';
+            document.getElementById('include-datetime').checked = false;
+
+            renderScenarios();
+            renderClasses();
+            updatePreview();
+            showToast('Campos resetados para nova OS!');
+        }
+
+        // ==========================================
+        // MODAL DE GERENCIAMENTO DE MODELOS
+        // ==========================================
+        function openTemplateModal() {
+            const modal = document.getElementById('template-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            resetModalForm();
+            renderModalTemplatesList();
+        }
+
+        function closeTemplateModal() {
+            const modal = document.getElementById('template-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function insertTag(tag) {
+            const textarea = document.getElementById('template-body-input');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            textarea.value = text.substring(0, start) + tag + text.substring(end);
+            textarea.focus();
+            textarea.selectionStart = textarea.selectionEnd = start + tag.length;
+        }
+
+        function renderModalTemplatesList() {
+            const list = document.getElementById('modal-templates-list');
+            list.innerHTML = '';
+
+            state.templates.forEach(tpl => {
+                const item = document.createElement('div');
+                item.className = 'p-3 bg-white border border-[#cbd5e1] rounded-[12px] flex items-start justify-between gap-3';
+                item.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-slate-800">${escapeHtml(tpl.title)}</p>
+                        <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(tpl.body)}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="editTemplate('${tpl.id}')" title="Editar modelo"
+                            class="p-1.5 text-slate-500 hover:text-[#F47920] hover:bg-slate-100 rounded-lg cursor-pointer">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        ${state.templates.length > 1 ? `
+                        <button type="button" onclick="deleteTemplate('${tpl.id}')" title="Excluir modelo"
+                            class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg cursor-pointer">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>` : ''}
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+
+            lucide.createIcons();
+        }
+
+        function editTemplate(id) {
+            const tpl = state.templates.find(t => t.id === id);
+            if (!tpl) return;
+
+            document.getElementById('edit-template-id').value = tpl.id;
+            document.getElementById('template-title-input').value = tpl.title;
+            document.getElementById('template-body-input').value = tpl.body;
+            document.getElementById('modal-form-title').textContent = 'Editando Modelo';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+        }
+
+        function resetModalForm() {
+            document.getElementById('edit-template-id').value = '';
+            document.getElementById('template-title-input').value = '';
+            document.getElementById('template-body-input').value = '';
+            document.getElementById('modal-form-title').textContent = 'Adicionar Novo Modelo';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function saveTemplate() {
+            const editId = document.getElementById('edit-template-id').value;
+            const title = document.getElementById('template-title-input').value.trim();
+            const body = document.getElementById('template-body-input').value.trim();
+
+            if (!title || !body) {
+                showToast('Preencha o título e o texto do modelo.');
+                return;
+            }
+
+            if (editId) {
+                const idx = state.templates.findIndex(t => t.id === editId);
+                if (idx >= 0) {
+                    state.templates[idx] = { id: editId, title, body };
+                }
+                showToast('Modelo atualizado!');
+            } else {
+                const newId = 'tpl-' + Date.now();
+                state.templates.push({ id: newId, title, body });
+                state.selectedTemplateId = newId;
+                showToast('Novo modelo adicionado!');
+            }
+
+            localStorage.setItem('os_parecer_templates_v1', JSON.stringify(state.templates));
+            resetModalForm();
+            renderModalTemplatesList();
+            renderScenarios();
+            updatePreview();
+        }
+
+        function deleteTemplate(id) {
+            if (state.templates.length <= 1) return;
+            state.templates = state.templates.filter(t => t.id !== id);
+            if (state.selectedTemplateId === id) {
+                state.selectedTemplateId = state.templates[0].id;
+            }
+            localStorage.setItem('os_parecer_templates_v1', JSON.stringify(state.templates));
+            renderModalTemplatesList();
+            renderScenarios();
+            updatePreview();
+            showToast('Modelo removido.');
+        }
+
+        function restoreDefaultTemplates() {
+            state.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+            state.selectedTemplateId = state.templates[0].id;
+            localStorage.setItem('os_parecer_templates_v1', JSON.stringify(state.templates));
+            resetModalForm();
+            renderModalTemplatesList();
+            renderScenarios();
+            updatePreview();
+            showToast('Modelos originais restaurados!');
+        }
+
+        // ==========================================
+        // UTILITÁRIOS
+        // ==========================================
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Iniciar ao carregar a página
+        window.onload = initApp;
+    </script>
+</body>
+</html>
