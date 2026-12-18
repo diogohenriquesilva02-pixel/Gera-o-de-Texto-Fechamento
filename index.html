@@ -15,6 +15,7 @@
       --text-muted: #475569;
       --border-color: #94a3b8;
       --success: #16a34a;
+      --danger: #dc2626;
       --radius: 14px;
     }
 
@@ -65,6 +66,13 @@
       margin-top: 4px;
     }
 
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
     .module-tabs {
       display: flex;
       gap: 8px;
@@ -89,6 +97,22 @@
       background: var(--accent);
       color: #ffffff;
       box-shadow: 0 2px 6px rgba(244, 121, 32, 0.35);
+    }
+
+    .btn-admin {
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-admin.unlocked {
+      background: var(--success);
     }
 
     .card {
@@ -226,7 +250,7 @@
       color: var(--text-muted);
     }
 
-    input[type="text"], textarea {
+    input[type="text"], input[type="password"], textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -238,7 +262,7 @@
       transition: border-color 0.2s;
     }
 
-    input[type="text"]:focus, textarea:focus {
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
       border-color: var(--accent);
     }
 
@@ -279,6 +303,32 @@
       background: #1e293b;
       color: #ffffff;
       border-color: #1e293b;
+    }
+
+    .btn-edit-template {
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-edit-template:hover {
+      background: var(--accent);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .preview-box {
@@ -378,6 +428,60 @@
     .search-box {
       margin-bottom: 12px;
     }
+
+    /* Modais */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      border-top: 5px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.7);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -387,9 +491,12 @@
         <h1>Gerador Rápido de Pareceres</h1>
         <p>Padronização de fechamento de Ordens de Serviço • Manutenção de Cadastro</p>
       </div>
-      <div class="module-tabs">
-        <button class="tab-btn active" id="tab-campo" onclick="switchModule('campo')">Fiscalização em Campo</button>
-        <button class="tab-btn" id="tab-tsee" onclick="switchModule('tsee')">Tarifa Social (Análises 734)</button>
+      <div class="header-controls">
+        <div class="module-tabs">
+          <button class="tab-btn active" id="tab-campo" onclick="switchModule('campo')">Fiscalização em Campo</button>
+          <button class="tab-btn" id="tab-tsee" onclick="switchModule('tsee')">Tarifa Social (Análises 734)</button>
+        </div>
+        <button type="button" class="btn-admin" id="btn-admin-toggle" onclick="handleAdminClick()">🔒 Admin</button>
       </div>
     </header>
 
@@ -398,10 +505,10 @@
       <div class="card" style="margin-bottom: 18px;">
         <div class="card-header-flex">
           <div class="card-title">1. Tipo de Parecer em Campo</div>
+          <button type="button" class="btn-edit-template hidden" id="btn-edit-campo" onclick="openEditModal('campo')">✎ Editar Texto Selecionado</button>
         </div>
         <div class="pill-grid" id="campo-scenarios"></div>
 
-        <!-- Campos editáveis exclusivos para Alteração de Endereço não atendida -->
         <div id="campo-address-box" class="dynamic-params hidden">
           <div class="dynamic-params-title">Dados de Endereço e CEP (Análise no Sistema)</div>
           <div class="form-row" style="margin-top: 0;">
@@ -451,6 +558,7 @@
       <div class="card">
         <div class="card-header-flex">
           <div class="card-title">1. Motivo / Resultado da Análise 734 (TSEE)</div>
+          <button type="button" class="btn-edit-template hidden" id="btn-edit-tsee" onclick="openEditModal('tsee')">✎ Editar Texto Selecionado</button>
         </div>
         <div class="search-box">
           <input type="text" id="tsee-search" placeholder="Filtrar motivo (ex: CadÚnico, BPC, Duplicidade, CNPJ, Transferência...)" oninput="filterTseeScenarios()" />
@@ -500,7 +608,51 @@
     </div>
   </div>
 
+  <!-- ================= MODAL DE SENHA ADMIN ================= -->
+  <div class="modal-overlay hidden" id="auth-modal">
+    <div class="modal-box" style="max-width: 380px;">
+      <div class="modal-title">Acesso Administrador</div>
+      <div class="form-group">
+        <label for="admin-pass-input">Digite a senha para editar os textos dos serviços:</label>
+        <input type="password" id="admin-pass-input" placeholder="Senha..." onkeydown="if(event.key==='Enter') verifyAdminPass()" />
+      </div>
+      <div class="error-msg hidden" id="auth-error">Senha incorreta. Tente novamente.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeAuthModal()">Cancelar</button>
+        <button type="button" class="btn-primary" onclick="verifyAdminPass()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DE EDIÇÃO DE TEXTO ================= -->
+  <div class="modal-overlay hidden" id="edit-modal">
+    <div class="modal-box">
+      <div class="modal-title">Editar Texto do Serviço</div>
+      <div class="form-group">
+        <label for="edit-label">Título do botão / serviço</label>
+        <input type="text" id="edit-label" />
+      </div>
+      <div class="form-group">
+        <label for="edit-template">Texto padrão (template)</label>
+        <textarea id="edit-template" rows="7"></textarea>
+      </div>
+      <div class="modal-hint" id="edit-hint"></div>
+      <div class="modal-actions" style="justify-content: space-between;">
+        <button type="button" class="btn-danger" onclick="resetCurrentTemplate()">Restaurar Padrão</button>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn-secondary" onclick="closeEditModal()">Cancelar</button>
+          <button type="button" class="btn-primary" onclick="saveTemplateEdit()">Salvar Alteração</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // ================= CONFIGURAÇÃO ADMIN =================
+    const ADMIN_PASSWORD = "admin123"; // Altere aqui a senha se desejar
+    let isAdmin = false;
+    let editingTarget = null; // { mod: 'campo'|'tsee', id: '...', subKey: null|'...' }
+
     // ================= ESTADO GLOBAL =================
     let activeModule = "campo";
     let isUppercase = false;
@@ -508,16 +660,16 @@
     let includeDate = false;
     let copyHistory = [];
 
-    // ================= DADOS MÓDULO 1: CAMPO =================
-    const campoScenarios = [
+    // ================= DADOS PADRÃO MÓDULO 1: CAMPO =================
+    const defaultCampoScenarios = [
       {
         id: "confirmacao_classe",
         label: "Confirmação de Classe",
         needsClass: true,
         needsAgent: true,
         needsAddress: false,
-        build: (classe, nome, mat) =>
-          `Em visita realizada em campo, foi confirmado pelo agente que o imóvel é ${classe.toLowerCase()}. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
+        hint: "Marcadores disponíveis: {classe}, {nome}, {mat}",
+        template: `Em visita realizada em campo, foi confirmado pelo agente que o imóvel é {classe}. Visita realizada pelo agente {nome}, matrícula {mat}.`
       },
       {
         id: "imovel_fechado",
@@ -525,8 +677,8 @@
         needsClass: false,
         needsAgent: true,
         needsAddress: false,
-        build: (classe, nome, mat) =>
-          `Em visita realizada em campo, o imóvel encontrava-se fechado/sem morador no local no momento da vistoria, impossibilitando o acesso interno. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
+        hint: "Marcadores disponíveis: {nome}, {mat}",
+        template: `Em visita realizada em campo, o imóvel encontrava-se fechado/sem morador no local no momento da vistoria, impossibilitando o acesso interno. Visita realizada pelo agente {nome}, matrícula {mat}.`
       },
       {
         id: "cadastro_atualizado",
@@ -534,8 +686,8 @@
         needsClass: true,
         needsAgent: true,
         needsAddress: false,
-        build: (classe, nome, mat) =>
-          `Em visita realizada em campo, foram conferidos os dados cadastrais e o medidor da unidade consumidora, confirmando a atividade ${classe.toLowerCase()}. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
+        hint: "Marcadores disponíveis: {classe}, {nome}, {mat}",
+        template: `Em visita realizada em campo, foram conferidos os dados cadastrais e o medidor da unidade consumidora, confirmando a atividade {classe}. Visita realizada pelo agente {nome}, matrícula {mat}.`
       },
       {
         id: "imovel_demolido",
@@ -543,8 +695,8 @@
         needsClass: false,
         needsAgent: true,
         needsAddress: false,
-        build: (classe, nome, mat) =>
-          `Em visita realizada em campo, constatou-se que o imóvel encontra-se demolido / terreno baldio, sem edificação ativa no local. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
+        hint: "Marcadores disponíveis: {nome}, {mat}",
+        template: `Em visita realizada em campo, constatou-se que o imóvel encontra-se demolido / terreno baldio, sem edificação ativa no local. Visita realizada pelo agente {nome}, matrícula {mat}.`
       },
       {
         id: "alteracao_endereco_nao_atendida",
@@ -552,8 +704,8 @@
         needsClass: false,
         needsAgent: false,
         needsAddress: true,
-        build: (classe, nome, mat, street, cep) =>
-          `Em análise no sistema, foi identificado que o imóvel está localizado geograficamente na ${street}, CEP ${cep}. As informações quanto ao endereçamento do imóvel estão disponíveis no site de Gestão de Obras da Prefeitura de Manaus.`
+        hint: "Marcadores disponíveis: {street}, {cep}",
+        template: `Em análise no sistema, foi identificado que o imóvel está localizado geograficamente na {street}, CEP {cep}. As informações quanto ao endereçamento do imóvel estão disponíveis no site de Gestão de Obras da Prefeitura de Manaus.`
       }
     ];
 
@@ -564,46 +716,46 @@
       { name: "Jose Natanael", id: "18860" },
       { name: "Hyargo Henrique", id: "23212" }
     ];
+
     let agents = JSON.parse(localStorage.getItem("os_agents_v1")) || defaultAgents;
     let selectedCampoScenario = "confirmacao_classe";
     let selectedClass = "Residencial";
     let currentAgent = { ...agents[0] };
 
-    // ================= DADOS MÓDULO 2: TARIFA SOCIAL (734) =================
-    const tseeScenarios = [
+    // ================= DADOS PADRÃO MÓDULO 2: TARIFA SOCIAL (734) =================
+    const defaultTseeScenarios = [
       {
         id: "fora_concessao",
         title: "Fora da Área de Concessão – Outro Estado",
-        fields: [
-          { key: "municipio", label: "Município/UF informado no CadÚnico", default: "Rio Branco/AC" }
-        ],
-        build: (p) =>
-          `Conforme a Resolução Normativa ANEEL nº 1.000/2021, art. 177, § 5º, para classificação nas subclasses residencial baixa renda, com fundamento na Lei nº 12.212/2010, o endereço constante no Cadastro Único ou no cadastro de beneficiários do BPC deve estar localizado na área de concessão ou permissão da distribuidora.\nVerificamos que o município de cadastramento informado no CadÚnico é ${p.municipio}, não pertencente à área de concessão desta distribuidora. Dessa forma, orientamos o cliente a procurar o CRAS para atualizar o cadastro familiar. Após a atualização, poderá ser solicitada nova análise para concessão do benefício.`
+        hint: "Marcador disponível: {municipio}",
+        fields: [{ key: "municipio", label: "Município/UF informado no CadÚnico", default: "Rio Branco/AC" }],
+        template: `Conforme a Resolução Normativa ANEEL nº 1.000/2021, art. 177, § 5º, para classificação nas subclasses residencial baixa renda, com fundamento na Lei nº 12.212/2010, o endereço constante no Cadastro Único ou no cadastro de beneficiários do BPC deve estar localizado na área de concessão ou permissão da distribuidora.\nVerificamos que o município de cadastramento informado no CadÚnico é {municipio}, não pertencente à área de concessão desta distribuidora. Dessa forma, orientamos o cliente a procurar o CRAS para atualizar o cadastro familiar. Após a atualização, poderá ser solicitada nova análise para concessão do benefício.`
       },
       {
         id: "imovel_comercial",
         title: "Imóvel Comercial (Inelegível)",
+        hint: "Texto livre (sem marcadores obrigatórios).",
         fields: [],
-        build: () =>
-          `Conforme o art. 176 da Resolução Normativa ANEEL nº 1.000/2021, a Tarifa Social de Energia Elétrica é aplicável apenas às unidades consumidoras classificadas na classe residencial, destinadas a fins de moradia.\nVerificamos que esta unidade consumidora está classificada na classe comercial, não sendo elegível para a concessão do benefício da Tarifa Social. Caso o imóvel passe a ser utilizado para fins de moradia, o cliente deverá solicitar a reclassificação da unidade consumidora para a classe residencial, observados os critérios estabelecidos na regulamentação vigente.`
+        template: `Conforme o art. 176 da Resolução Normativa ANEEL nº 1.000/2021, a Tarifa Social de Energia Elétrica é aplicável apenas às unidades consumidoras classificadas na classe residencial, destinadas a fins de moradia.\nVerificamos que esta unidade consumidora está classificada na classe comercial, não sendo elegível para a concessão do benefício da Tarifa Social. Caso o imóvel passe a ser utilizado para fins de moradia, o cliente deverá solicitar a reclassificação da unidade consumidora para a classe residencial, observados os critérios estabelecidos na regulamentação vigente.`
       },
       {
         id: "nenhum_registro",
         title: "Nenhum Registro Localizado no CadÚnico",
+        hint: "Texto livre (sem marcadores obrigatórios).",
         fields: [],
-        build: () =>
-          `O CadÚnico informa: "Nenhum registro encontrado".\nOrientar o cliente a procurar o CRAS para atualização dos dados cadastrais.`
+        template: `O CadÚnico informa: "Nenhum registro encontrado".\nOrientar o cliente a procurar o CRAS para atualização dos dados cadastrais.`
       },
       {
         id: "cadastro_excluido",
         title: "Cadastro Excluído no CadÚnico",
+        hint: "Texto livre (sem marcadores obrigatórios).",
         fields: [],
-        build: () =>
-          `O CadÚnico informa situação cadastral "Excluído".\nOrientar o cliente a procurar o CRAS para regularização do cadastro.`
+        template: `O CadÚnico informa situação cadastral "Excluído".\nOrientar o cliente a procurar o CRAS para regularização do cadastro.`
       },
       {
         id: "beneficio_concedido",
         title: "Cadastro com Benefício Concedido (TSEE / BPC)",
+        hint: "Edita o texto da sub-opção selecionada.",
         subOptions: [
           {
             key: "tsee",
@@ -615,19 +767,19 @@
             label: "BPC (Código Familiar + BPC)",
             text: `Benefício cadastrado com Código Familiar e BPC, conforme informações disponibilizadas pelo sistema Dataprev e pelos dados fornecidos pela ANEEL.`
           }
-        ],
-        build: (p, sub) => sub.text
+        ]
       },
       {
         id: "atualizacao_cadastral_beneficio",
         title: "Atualização Cadastral do Benefício (Dataprev)",
+        hint: "Texto livre (sem marcadores obrigatórios).",
         fields: [],
-        build: () =>
-          `Cadastro atualizado conforme informações disponibilizadas pelo sistema Dataprev.`
+        template: `Cadastro atualizado conforme informações disponibilizadas pelo sistema Dataprev.`
       },
       {
         id: "desconto_social_renda",
         title: "Renda Per Capita Superior a ½ Salário-Mínimo / Desconto Social",
+        hint: "Edita o texto da sub-opção selecionada.",
         subOptions: [
           {
             key: "indeferido_meio_sm",
@@ -639,37 +791,33 @@
             label: "Concedido Desconto Social (> ½ SM e ≤ 1 SM)",
             text: `Foi concedido o benefício Desconto Social, em razão da renda per capita ser superior a meio salário-mínimo e igual ou inferior a um salário-mínimo.`
           }
-        ],
-        build: (p, sub) => sub.text
+        ]
       },
       {
         id: "cadastro_automatico_ti",
         title: "Cadastro de Benefício Automático (TI / Ajuri)",
+        hint: "Texto livre (sem marcadores obrigatórios).",
         fields: [],
-        build: () =>
-          `A unidade consumidora já consta como beneficiária da Tarifa Social de Energia Elétrica (TSEE). O benefício foi validado automaticamente por meio do cruzamento das bases de dados do Governo Federal (CECAD e/ou SUASWeb BPC) com o sistema Ajuri.`
+        template: `A unidade consumidora já consta como beneficiária da Tarifa Social de Energia Elétrica (TSEE). O benefício foi validado automaticamente por meio do cruzamento das bases de dados do Governo Federal (CECAD e/ou SUASWeb BPC) com o sistema Ajuri.`
       },
       {
         id: "cadastro_desatualizado",
         title: "Cadastro Desatualizado no CadÚnico (> 2 anos)",
-        fields: [
-          { key: "data_limite", label: "Data Limite para Atualização do Cadastro", default: "04/01/2026" }
-        ],
-        build: (p) =>
-          `O sistema Dataprev informa que o cadastro encontra-se desatualizado.\nConforme o art. 177, § 2º, da Resolução Normativa ANEEL nº 1.000/2021, a última atualização cadastral no CadÚnico deve ter sido realizada há, no máximo, dois anos, condição verificada no momento da concessão do benefício.\nData limite para atualização do cadastro: ${p.data_limite}.\nOrientar o cliente a atualizar o Cadastro Único junto ao CRAS.`
+        hint: "Marcador disponível: {data_limite}",
+        fields: [{ key: "data_limite", label: "Data Limite para Atualização do Cadastro", default: "04/01/2026" }],
+        template: `O sistema Dataprev informa que o cadastro encontra-se desatualizado.\nConforme o art. 177, § 2º, da Resolução Normativa ANEEL nº 1.000/2021, a última atualização cadastral no CadÚnico deve ter sido realizada há, no máximo, dois anos, condição verificada no momento da concessão do benefício.\nData limite para atualização do cadastro: {data_limite}.\nOrientar o cliente a atualizar o Cadastro Único junto ao CRAS.`
       },
       {
         id: "beneficio_outra_uc",
         title: "Benefício Já Cadastrado em Outra UC",
-        fields: [
-          { key: "uc_ativa", label: "UC onde o benefício já está concedido", default: "2.156.467-1" }
-        ],
-        build: (p) =>
-          `Conforme o art. 177, § 3º, da Resolução Normativa ANEEL nº 1.000/2021, cada família tem direito ao benefício da Tarifa Social em apenas uma unidade consumidora.\nVerificamos que o benefício vinculado a este Código Familiar já está concedido para a unidade consumidora ${p.uc_ativa}.\nCaso o cliente deseje que o benefício seja aplicado nesta unidade consumidora, deverá ser solicitada nova ordem de serviço para transferência do benefício.`
+        hint: "Marcador disponível: {uc_ativa}",
+        fields: [{ key: "uc_ativa", label: "UC onde o benefício já está concedido", default: "2.156.467-1" }],
+        template: `Conforme o art. 177, § 3º, da Resolução Normativa ANEEL nº 1.000/2021, cada família tem direito ao benefício da Tarifa Social em apenas uma unidade consumidora.\nVerificamos que o benefício vinculado a este Código Familiar já está concedido para a unidade consumidora {uc_ativa}.\nCaso o cliente deseje que o benefício seja aplicado nesta unidade consumidora, deverá ser solicitada nova ordem de serviço para transferência do benefício.`
       },
       {
         id: "ja_beneficiario_atualizacao",
         title: "Cliente Já Beneficiário (Apenas Atualização Cadastral)",
+        hint: "Edita o texto da sub-opção selecionada.",
         subOptions: [
           {
             key: "ja_tsee",
@@ -681,59 +829,205 @@
             label: "Desconto Social",
             text: `O cliente já é beneficiário do Desconto Social nesta unidade consumidora. Foi realizada apenas a atualização cadastral.`
           }
-        ],
-        build: (p, sub) => sub.text
+        ]
       },
       {
         id: "duplicidade_sistema",
         title: "Duplicidade de Benefício no Sistema",
+        hint: "Marcadores disponíveis: {uc_mantida}, {os_registro}",
         fields: [
           { key: "uc_mantida", label: "Unidade Consumidora (UC) Atualizada", default: "0.000.000-0" },
           { key: "os_registro", label: "Número da Ordem de Serviço (OS)", default: "00000000" }
         ],
-        build: (p) =>
-          `Durante a análise, foi identificada duplicidade na vinculação do benefício da Tarifa Social de Energia Elétrica para o mesmo grupo familiar.\nEm conformidade com o art. 177, § 3º, da Resolução Normativa ANEEL nº 1.000/2021, que estabelece que cada família tem direito ao benefício em apenas uma unidade consumidora, foi realizada a regularização cadastral.\nO benefício foi atualizado para a unidade consumidora ${p.uc_mantida}, conforme registrado na ordem de serviço ${p.os_registro}.`
+        template: `Durante a análise, foi identificada duplicidade na vinculação do benefício da Tarifa Social de Energia Elétrica para o mesmo grupo familiar.\nEm conformidade com o art. 177, § 3º, da Resolução Normativa ANEEL nº 1.000/2021, que estabelece que cada família tem direito ao benefício em apenas uma unidade consumidora, foi realizada a regularização cadastral.\nO benefício foi atualizado para a unidade consumidora {uc_mantida}, conforme registrado na ordem de serviço {os_registro}.`
       },
       {
         id: "transferencia_beneficio",
         title: "Transferência de Benefício entre UCs",
+        hint: "Marcadores disponíveis: {uc_origem}, {uc_destino}",
         fields: [
           { key: "uc_origem", label: "UC de Origem (Anterior)", default: "2.457.906-8" },
           { key: "uc_destino", label: "UC de Destino (Atual)", default: "2.457.907-6" }
         ],
-        build: (p) =>
-          `O benefício da Tarifa Social foi transferido da unidade consumidora ${p.uc_origem} para a unidade consumidora ${p.uc_destino}.`
+        template: `O benefício da Tarifa Social foi transferido da unidade consumidora {uc_origem} para a unidade consumidora {uc_destino}.`
       },
       {
         id: "nis_invalido",
         title: "Código Familiar / NIS Inválido",
+        hint: "Texto livre (sem marcadores obrigatórios).",
         fields: [],
-        build: () =>
-          `Durante a análise, verificamos que o Código Familiar/NIS informado é inválido ou não foi localizado na base de dados do CadÚnico. Dessa forma, não foi possível validar os requisitos para concessão do benefício da Tarifa Social de Energia Elétrica.\nOrientamos o cliente a verificar a numeração informada e, caso necessário, procurar o CRAS para confirmar ou atualizar os dados cadastrais. Após a regularização, poderá ser solicitada nova análise do benefício.`
+        template: `Durante a análise, verificamos que o Código Familiar/NIS informado é inválido ou não foi localizado na base de dados do CadÚnico. Dessa forma, não foi possível validar os requisitos para concessão do benefício da Tarifa Social de Energia Elétrica.\nOrientamos o cliente a verificar a numeração informada e, caso necessário, procurar o CRAS para confirmar ou atualizar os dados cadastrais. Após a regularização, poderá ser solicitada nova análise do benefício.`
       },
       {
         id: "exclusao_pedido_cliente",
         title: "Exclusão do Benefício a Pedido do Cliente",
+        hint: "Texto livre (sem marcadores obrigatórios).",
         fields: [],
-        build: () =>
-          `Conforme solicitação do cliente, foi realizado o cancelamento do benefício da Tarifa Social de Energia Elétrica desta unidade consumidora.`
+        template: `Conforme solicitação do cliente, foi realizado o cancelamento do benefício da Tarifa Social de Energia Elétrica desta unidade consumidora.`
       },
       {
         id: "titularidade_pj",
         title: "Titularidade em Nome de Pessoa Jurídica (CNPJ)",
+        hint: "Texto livre (sem marcadores obrigatórios).",
         fields: [],
-        build: () =>
-          `Esclarecemos que a unidade consumidora está cadastrada em nome de pessoa jurídica (CNPJ). Conforme a Resolução Normativa ANEEL nº 1.000/2021, a Tarifa Social de Energia Elétrica (TSEE) possui critérios específicos de elegibilidade e não pode ser vinculada a uma unidade cujo titular seja pessoa jurídica.\nOrientamos que, caso o imóvel seja de uso residencial e o responsável atenda aos critérios para recebimento do benefício, seja solicitada a alteração da titularidade da unidade consumidora para pessoa física, mediante apresentação da documentação necessária.\nApós a regularização da titularidade, o benefício poderá ser analisado conforme os critérios vigentes.`
+        template: `Esclarecemos que a unidade consumidora está cadastrada em nome de pessoa jurídica (CNPJ). Conforme a Resolução Normativa ANEEL nº 1.000/2021, a Tarifa Social de Energia Elétrica (TSEE) possui critérios específicos de elegibilidade e não pode ser vinculada a uma unidade cujo titular seja pessoa jurídica.\nOrientamos que, caso o imóvel seja de uso residencial e o responsável atenda aos critérios para recebimento do benefício, seja solicitada a alteração da titularidade da unidade consumidora para pessoa física, mediante apresentação da documentação necessária.\nApós a regularização da titularidade, o benefício poderá ser analisado conforme os critérios vigentes.`
       }
     ];
 
-    let selectedTseeId = tseeScenarios[0].id;
+    // Carrega overrides salvos pelo Admin no localStorage
+    let campoOverrides = JSON.parse(localStorage.getItem("os_campo_overrides_v1")) || {};
+    let tseeOverrides = JSON.parse(localStorage.getItem("os_tsee_overrides_v1")) || {};
+
+    let selectedTseeId = defaultTseeScenarios[0].id;
     let tseeParamValues = {};
     let selectedTseeSubKey = {};
 
+    // ================= FUNÇÕES AUXILIARES DE TEMPLATE =================
+    function getCampoScenario(id) {
+      const base = defaultCampoScenarios.find(s => s.id === id);
+      const ov = campoOverrides[id] || {};
+      return {
+        ...base,
+        label: ov.label !== undefined ? ov.label : base.label,
+        template: ov.template !== undefined ? ov.template : base.template
+      };
+    }
+
+    function getTseeScenario(id) {
+      const base = defaultTseeScenarios.find(s => s.id === id);
+      const ov = tseeOverrides[id] || {};
+      const merged = {
+        ...base,
+        title: ov.title !== undefined ? ov.title : base.title,
+        template: ov.template !== undefined ? ov.template : base.template
+      };
+      if (base.subOptions) {
+        merged.subOptions = base.subOptions.map(opt => ({
+          ...opt,
+          text: (ov.subTexts && ov.subTexts[opt.key] !== undefined) ? ov.subTexts[opt.key] : opt.text
+        }));
+      }
+      return merged;
+    }
+
+    function applyPlaceholders(template, vars) {
+      return template.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : `{${k}}`));
+    }
+
+    // ================= LÓGICA DO MODO ADMIN =================
+    function handleAdminClick() {
+      if (isAdmin) {
+        isAdmin = false;
+        updateAdminUI();
+      } else {
+        document.getElementById("admin-pass-input").value = "";
+        document.getElementById("auth-error").classList.add("hidden");
+        document.getElementById("auth-modal").classList.remove("hidden");
+        setTimeout(() => document.getElementById("admin-pass-input").focus(), 50);
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").classList.add("hidden");
+    }
+
+    function verifyAdminPass() {
+      const val = document.getElementById("admin-pass-input").value;
+      if (val === ADMIN_PASSWORD) {
+        isAdmin = true;
+        closeAuthModal();
+        updateAdminUI();
+      } else {
+        document.getElementById("auth-error").classList.remove("hidden");
+      }
+    }
+
+    function updateAdminUI() {
+      const btn = document.getElementById("btn-admin-toggle");
+      if (isAdmin) {
+        btn.textContent = "🔓 Admin Ativo (Sair)";
+        btn.classList.add("unlocked");
+      } else {
+        btn.textContent = "🔒 Admin";
+        btn.classList.remove("unlocked");
+      }
+      document.getElementById("btn-edit-campo").classList.toggle("hidden", !isAdmin);
+      document.getElementById("btn-edit-tsee").classList.toggle("hidden", !isAdmin);
+    }
+
+    function openEditModal(mod) {
+      if (!isAdmin) return;
+      if (mod === "campo") {
+        const scen = getCampoScenario(selectedCampoScenario);
+        editingTarget = { mod: "campo", id: scen.id, subKey: null };
+        document.getElementById("edit-label").value = scen.label;
+        document.getElementById("edit-template").value = scen.template;
+        document.getElementById("edit-hint").textContent = scen.hint;
+      } else {
+        const scen = getTseeScenario(selectedTseeId);
+        let subKey = null;
+        let currentText = scen.template || "";
+        if (scen.subOptions && scen.subOptions.length > 0) {
+          subKey = selectedTseeSubKey[scen.id] || scen.subOptions[0].key;
+          const opt = scen.subOptions.find(o => o.key === subKey);
+          currentText = opt.text;
+        }
+        editingTarget = { mod: "tsee", id: scen.id, subKey };
+        document.getElementById("edit-label").value = scen.title;
+        document.getElementById("edit-template").value = currentText;
+        document.getElementById("edit-hint").textContent = scen.hint || "Texto livre.";
+      }
+      document.getElementById("edit-modal").classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+      document.getElementById("edit-modal").classList.add("hidden");
+      editingTarget = null;
+    }
+
+    function saveTemplateEdit() {
+      if (!editingTarget) return;
+      const newLabel = document.getElementById("edit-label").value.trim();
+      const newTemplate = document.getElementById("edit-template").value;
+
+      if (editingTarget.mod === "campo") {
+        campoOverrides[editingTarget.id] = { label: newLabel, template: newTemplate };
+        localStorage.setItem("os_campo_overrides_v1", JSON.stringify(campoOverrides));
+        renderCampoUI();
+      } else {
+        if (!tseeOverrides[editingTarget.id]) tseeOverrides[editingTarget.id] = {};
+        tseeOverrides[editingTarget.id].title = newLabel;
+        if (editingTarget.subKey) {
+          if (!tseeOverrides[editingTarget.id].subTexts) tseeOverrides[editingTarget.id].subTexts = {};
+          tseeOverrides[editingTarget.id].subTexts[editingTarget.subKey] = newTemplate;
+        } else {
+          tseeOverrides[editingTarget.id].template = newTemplate;
+        }
+        localStorage.setItem("os_tsee_overrides_v1", JSON.stringify(tseeOverrides));
+        renderTseeUI();
+      }
+      closeEditModal();
+      renderOutput();
+    }
+
+    function resetCurrentTemplate() {
+      if (!editingTarget) return;
+      if (editingTarget.mod === "campo") {
+        delete campoOverrides[editingTarget.id];
+        localStorage.setItem("os_campo_overrides_v1", JSON.stringify(campoOverrides));
+        renderCampoUI();
+      } else {
+        delete tseeOverrides[editingTarget.id];
+        localStorage.setItem("os_tsee_overrides_v1", JSON.stringify(tseeOverrides));
+        renderTseeUI();
+      }
+      closeEditModal();
+      renderOutput();
+    }
+
     // ================= INICIALIZAÇÃO =================
     function init() {
-      tseeScenarios.forEach(s => {
+      defaultTseeScenarios.forEach(s => {
         if (s.fields) {
           s.fields.forEach(f => {
             tseeParamValues[`${s.id}_${f.key}`] = f.default;
@@ -750,6 +1044,7 @@
       renderCampoUI();
       renderTseeUI();
       renderOutput();
+      updateAdminUI();
     }
 
     function switchModule(mod) {
@@ -764,13 +1059,14 @@
     // ================= RENDERIZAÇÃO MÓDULO 1 (CAMPO) =================
     function renderCampoUI() {
       const scenContainer = document.getElementById("campo-scenarios");
-      scenContainer.innerHTML = campoScenarios
-        .map(
-          s => `<button type="button" class="pill-btn ${s.id === selectedCampoScenario ? "active" : ""}" onclick="selectCampoScenario('${s.id}')">${s.label}</button>`
-        )
+      scenContainer.innerHTML = defaultCampoScenarios
+        .map(raw => {
+          const s = getCampoScenario(raw.id);
+          return `<button type="button" class="pill-btn ${s.id === selectedCampoScenario ? "active" : ""}" onclick="selectCampoScenario('${s.id}')">${s.label}</button>`;
+        })
         .join("");
 
-      const currentScenObj = campoScenarios.find(s => s.id === selectedCampoScenario);
+      const currentScenObj = getCampoScenario(selectedCampoScenario);
       document.getElementById("campo-address-box").classList.toggle("hidden", !currentScenObj.needsAddress);
       document.getElementById("campo-class-card").classList.toggle("hidden", !currentScenObj.needsClass);
       document.getElementById("campo-agent-card").classList.toggle("hidden", !currentScenObj.needsAgent);
@@ -855,7 +1151,8 @@
       const filterText = (document.getElementById("tsee-search")?.value || "").toLowerCase();
       const container = document.getElementById("tsee-scenarios");
 
-      const filtered = tseeScenarios.filter(s => s.title.toLowerCase().includes(filterText));
+      const allScens = defaultTseeScenarios.map(raw => getTseeScenario(raw.id));
+      const filtered = allScens.filter(s => s.title.toLowerCase().includes(filterText));
 
       container.innerHTML = filtered
         .map(
@@ -877,7 +1174,7 @@
     }
 
     function renderTseeDynamicFields() {
-      const scenario = tseeScenarios.find(s => s.id === selectedTseeId);
+      const scenario = getTseeScenario(selectedTseeId);
       const box = document.getElementById("tsee-dynamic-box");
       const fieldsContainer = document.getElementById("tsee-dynamic-fields");
 
@@ -945,30 +1242,35 @@
       let text = "";
 
       if (activeModule === "campo") {
-        const scen = campoScenarios.find(s => s.id === selectedCampoScenario);
+        const scen = getCampoScenario(selectedCampoScenario);
         const street = document.getElementById("addr-street")?.value.trim() || "Endereço não informado";
         const cep = document.getElementById("addr-cep")?.value.trim() || "00000000";
-        text = scen.build(selectedClass, currentAgent.name, currentAgent.id, street, cep);
+        text = applyPlaceholders(scen.template, {
+          classe: selectedClass.toLowerCase(),
+          nome: currentAgent.name,
+          mat: currentAgent.id,
+          street,
+          cep
+        });
       } else {
-        const scen = tseeScenarios.find(s => s.id === selectedTseeId);
+        const scen = getTseeScenario(selectedTseeId);
         const params = {};
         if (scen.fields) {
           scen.fields.forEach(f => {
             params[f.key] = tseeParamValues[`${scen.id}_${f.key}`] || f.default;
           });
         }
-        let subObj = null;
-        if (scen.subOptions) {
+        if (scen.subOptions && scen.subOptions.length > 0) {
           const k = selectedTseeSubKey[scen.id];
-          subObj = scen.subOptions.find(o => o.key === k) || scen.subOptions[0];
+          const subObj = scen.subOptions.find(o => o.key === k) || scen.subOptions[0];
+          text = applyPlaceholders(subObj.text, params);
+        } else {
+          text = applyPlaceholders(scen.template, params);
         }
-        text = scen.build(params, subObj);
       }
 
       const obs = document.getElementById("extra-obs").value.trim();
-      if (obs) {
-        text += `\nObs.: ${obs}`;
-      }
+      if (obs) text += `\nObs.: ${obs}`;
 
       if (includeDate) {
         const now = new Date();
@@ -976,13 +1278,8 @@
         text += `\n[Registrado em ${dt}]`;
       }
 
-      if (removeAccents) {
-        text = stripAccents(text);
-      }
-
-      if (isUppercase) {
-        text = text.toUpperCase();
-      }
+      if (removeAccents) text = stripAccents(text);
+      if (isUppercase) text = text.toUpperCase();
 
       document.getElementById("output-text").value = text;
       document.getElementById("char-counter").textContent = `${text.length} caracteres`;
