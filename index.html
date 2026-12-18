@@ -400,6 +400,21 @@
           <div class="card-title">1. Tipo de Parecer em Campo</div>
         </div>
         <div class="pill-grid" id="campo-scenarios"></div>
+
+        <!-- Campos editáveis exclusivos para Alteração de Endereço não atendida -->
+        <div id="campo-address-box" class="dynamic-params hidden">
+          <div class="dynamic-params-title">Dados de Endereço e CEP (Análise no Sistema)</div>
+          <div class="form-row" style="margin-top: 0;">
+            <div class="form-group">
+              <label for="addr-street">Endereço / Logradouro</label>
+              <input type="text" id="addr-street" value="Travessa Maria Julia Martins Ribeiro" oninput="renderOutput()" />
+            </div>
+            <div class="form-group" style="max-width: 240px;">
+              <label for="addr-cep">CEP</label>
+              <input type="text" id="addr-cep" value="69037209" oninput="renderOutput()" />
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="card" style="margin-bottom: 18px;" id="campo-class-card">
@@ -409,7 +424,7 @@
         <div class="pill-grid" id="campo-classes"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="campo-agent-card">
         <div class="card-header-flex">
           <div class="card-title">3. Agente de Campo e Matrícula</div>
         </div>
@@ -499,6 +514,8 @@
         id: "confirmacao_classe",
         label: "Confirmação de Classe",
         needsClass: true,
+        needsAgent: true,
+        needsAddress: false,
         build: (classe, nome, mat) =>
           `Em visita realizada em campo, foi confirmado pelo agente que o imóvel é ${classe.toLowerCase()}. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
       },
@@ -506,6 +523,8 @@
         id: "imovel_fechado",
         label: "Imóvel Fechado / Ausente",
         needsClass: false,
+        needsAgent: true,
+        needsAddress: false,
         build: (classe, nome, mat) =>
           `Em visita realizada em campo, o imóvel encontrava-se fechado/sem morador no local no momento da vistoria, impossibilitando o acesso interno. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
       },
@@ -513,6 +532,8 @@
         id: "cadastro_atualizado",
         label: "Cadastro e Medidor Conferidos",
         needsClass: true,
+        needsAgent: true,
+        needsAddress: false,
         build: (classe, nome, mat) =>
           `Em visita realizada em campo, foram conferidos os dados cadastrais e o medidor da unidade consumidora, confirmando a atividade ${classe.toLowerCase()}. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
       },
@@ -520,21 +541,35 @@
         id: "imovel_demolido",
         label: "Imóvel Demolido / Terreno Baldio",
         needsClass: false,
+        needsAgent: true,
+        needsAddress: false,
         build: (classe, nome, mat) =>
           `Em visita realizada em campo, constatou-se que o imóvel encontra-se demolido / terreno baldio, sem edificação ativa no local. Visita realizada pelo agente ${nome}, matrícula ${mat}.`
+      },
+      {
+        id: "alteracao_endereco_nao_atendida",
+        label: "Solicitação não atendida de alteração de endereço",
+        needsClass: false,
+        needsAgent: false,
+        needsAddress: true,
+        build: (classe, nome, mat, street, cep) =>
+          `Em análise no sistema, foi identificado que o imóvel está localizado geograficamente na ${street}, CEP ${cep}. As informações quanto ao endereçamento do imóvel estão disponíveis no site de Gestão de Obras da Prefeitura de Manaus.`
       }
     ];
 
     const classesImovel = ["Residencial", "Comercial", "Industrial", "Rural", "Poder Público"];
 
-    const defaultAgents = [{ name: "Caio Cesar", id: "20981" }];
+    const defaultAgents = [
+      { name: "Caio Cesar", id: "20981" },
+      { name: "Jose Natanael", id: "18860" },
+      { name: "Hyargo Henrique", id: "23212" }
+    ];
     let agents = JSON.parse(localStorage.getItem("os_agents_v1")) || defaultAgents;
     let selectedCampoScenario = "confirmacao_classe";
     let selectedClass = "Residencial";
     let currentAgent = { ...agents[0] };
 
     // ================= DADOS MÓDULO 2: TARIFA SOCIAL (734) =================
-    // Textos em formato natural (sem título no corpo) para o botão CAIXA ALTA funcionar perfeitamente
     const tseeScenarios = [
       {
         id: "fora_concessao",
@@ -736,7 +771,9 @@
         .join("");
 
       const currentScenObj = campoScenarios.find(s => s.id === selectedCampoScenario);
+      document.getElementById("campo-address-box").classList.toggle("hidden", !currentScenObj.needsAddress);
       document.getElementById("campo-class-card").classList.toggle("hidden", !currentScenObj.needsClass);
+      document.getElementById("campo-agent-card").classList.toggle("hidden", !currentScenObj.needsAgent);
 
       const classContainer = document.getElementById("campo-classes");
       classContainer.innerHTML = classesImovel
@@ -909,7 +946,9 @@
 
       if (activeModule === "campo") {
         const scen = campoScenarios.find(s => s.id === selectedCampoScenario);
-        text = scen.build(selectedClass, currentAgent.name, currentAgent.id);
+        const street = document.getElementById("addr-street")?.value.trim() || "Endereço não informado";
+        const cep = document.getElementById("addr-cep")?.value.trim() || "00000000";
+        text = scen.build(selectedClass, currentAgent.name, currentAgent.id, street, cep);
       } else {
         const scen = tseeScenarios.find(s => s.id === selectedTseeId);
         const params = {};
